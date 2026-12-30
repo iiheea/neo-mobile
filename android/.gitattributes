@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.webp binary
+*.rainrules -text
+*.rainapp -text
+*.der binary
+*.jpg binary
+app/src/main/assets/*.txt -text -whitespace
+LICENSE -whitespace

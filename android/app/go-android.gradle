@@ -1,0 +1,74 @@
+// go.dev/issue/83279. Some translated ARM64 environments have a vDSO
+// without version definitions. A stock Go 1.26.11 executable then fails
+// before main. Keep the adjustment local to Rain's Android builds and
+// remove this file once the pinned toolchain handles that case itself.
+def pinnedGo = 'go1.26.11'
+def offlineBuild = gradle.startParameter.offline
+def hostRoot = providers.exec {
+    workingDir rootProject.file('core')
+    environment 'GOTOOLCHAIN', pinnedGo
+    if (offlineBuild) environment 'GOPROXY', 'off'
+    commandLine 'go', 'env', 'GOROOT'
+}.standardOutput.asText.map { new File(it.trim()) }
+
+// A toolchain installed under GOMODCACHE cannot use overlays in place.
+// Sync only build inputs into a private directory. Never edit the host SDK.
+def localRoot = layout.buildDirectory.dir("rain-toolchain/$pinnedGo").get().asFile
+def compatFile = file('go-android.gradle')
+def prepareGo = tasks.register('prepareRainToolchain', Sync) {
+    from(hostRoot) {
+        include 'bin/go', 'bin/go.exe', 'src/**', 'lib/**', 'pkg/tool/**',
+                'pkg/include/**', 'go.env', 'VERSION', 'LICENSE', 'PATENTS'
+        exclude '**/testdata/**', '**/*_test.go', '**/.git/**'
+    }
+    into localRoot
+    inputs.file(compatFile)
+    doLast {
+        def version = new File(localRoot, 'VERSION').readLines('UTF-8').first()
+        if (version != pinnedGo) throw new GradleException("Expected $pinnedGo, found $version")
+        def source = new File(localRoot, 'src/runtime/vdso_linux.go')
+        def text = source.getText('UTF-8').replace('\r\n', '\n')
+        def ref = 'def := info.verdef'
+        if (text.count(ref) != 1 || !text.contains('if info.verdef == nil {\n\t\tinfo.versym = nil')) {
+            throw new GradleException('Recheck Go issue 83279 against the selected toolchain.')
+        }
+        // With no definitions Go already clears versym. No version can
+        // be requested, so do not try to dereference the missing table.
+        def guard = 'if info.verdef == nil { return 0 }\n\t'
+        def adjusted = new File(localRoot, 'vdso_rain.go')
+        adjusted.setText(text.replace(ref, guard + ref), 'UTF-8')
+        def overlay = [Replace: [(source.absolutePath): adjusted.absolutePath]]
+        new File(localRoot, 'rain-overlay.json').setText(groovy.json.JsonOutput.toJson(overlay), 'UTF-8')
+    }
+}
+
+def buildAndroidGo = { String taskName, String dest, String tags, String flags ->
+    def output = file(dest)
+    def binary = new File(localRoot, System.getProperty('os.name').startsWith('Windows') ? 'bin/go.exe' : 'bin/go')
+    tasks.register(taskName, Exec) {
+        dependsOn prepareGo
+        workingDir rootProject.file('core')
+        inputs.files(fileTree(workingDir) {
+            include '*.go', 'go.mod', 'go.sum', 'routes/*.txt'
+            exclude '*_test.go'
+        })
+        inputs.file(compatFile)
+        inputs.file(new File(localRoot, 'vdso_rain.go'))
+        outputs.file(output)
+        environment 'GOROOT', localRoot.absolutePath
+        environment 'GOTOOLCHAIN', 'local'
+        environment 'CGO_ENABLED', '0'
+        environment 'GOOS', 'android'
+        environment 'GOARCH', 'arm64'
+        if (offlineBuild) environment 'GOPROXY', 'off'
+        commandLine binary.absolutePath, 'build', '-buildvcs=false', '-overlay=' + new File(localRoot, 'rain-overlay.json').absolutePath,
+                '-mod=readonly', '-tags', tags, '-trimpath', '-ldflags', flags, '-o', output.absolutePath, '.'
+    }
+}
+def tags = 'with_gvisor,with_quic,with_utls'
+def flags = '-s -w -buildid='
+buildAndroidGo('buildRainCore', 'src/main/jniLibs/arm64-v8a/libraincore.so', tags,
+        flags + ' -X github.com/sagernet/sing-box/constant.Version=1.14.3')
+buildAndroidGo('buildDescriptorCheck', 'src/debug/jniLibs/arm64-v8a/libraincheck.so', tags + ',rain_fd_check', flags)
+tasks.named('preBuild').configure { dependsOn 'buildRainCore' }
+tasks.matching { it.name == 'mergeDebugJniLibFolders' }.configureEach { dependsOn 'buildDescriptorCheck' }

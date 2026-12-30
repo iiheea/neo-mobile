@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="1024" height="1024">
+<defs>
+<linearGradient id="porcelain" gradientUnits="userSpaceOnUse" x1="36" y1="18" x2="72" y2="91"><stop offset="0.0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#F5F9FF"/><stop offset="1.0" stop-color="#E1EAFE"/></linearGradient>
+<linearGradient id="tide" gradientUnits="userSpaceOnUse" x1="44" y1="32" x2="58" y2="66"><stop offset="0.0" stop-color="#4AB7FF"/><stop offset="0.33333" stop-color="#7EF3FF"/><stop offset="0.66667" stop-color="#0085FB"/><stop offset="1.0" stop-color="#2434D5"/></linearGradient>
+<linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="68" y1="37" x2="41" y2="67"><stop offset="0.0" stop-color="#168AFF"/><stop offset="0.25" stop-color="#70F5FF"/><stop offset="0.5" stop-color="#2895FF"/><stop offset="0.75" stop-color="#3130D4"/><stop offset="1.0" stop-color="#1C1476"/></linearGradient>
+<linearGradient id="swell" gradientUnits="userSpaceOnUse" x1="67" y1="48" x2="39" y2="66"><stop offset="0.0" stop-color="#AEFCFF"/><stop offset="0.33333" stop-color="#38CDFF"/><stop offset="0.66667" stop-color="#2074FF"/><stop offset="1.0" stop-color="#3231D2"/></linearGradient>
+<linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="48" y1="33" x2="34" y2="60"><stop offset="0.0" stop-color="#BCFFFF"/><stop offset="0.5" stop-color="#E5FFFF"/><stop offset="1.0" stop-color="#00ACFF"/></linearGradient>
+<linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="69" y1="55" x2="47" y2="80"><stop offset="0.0" stop-color="#11E6FF"/><stop offset="0.33333" stop-color="#009DFF"/><stop offset="0.66667" stop-color="#1552ED"/><stop offset="1.0" stop-color="#4232CD"/></linearGradient>
+<linearGradient id="depth" gradientUnits="userSpaceOnUse" x1="73" y1="60" x2="43" y2="76"><stop offset="0.0" stop-color="#00CFFF"/><stop offset="0.33333" stop-color="#007AFF"/><stop offset="0.66667" stop-color="#4653FD"/><stop offset="1.0" stop-color="#6465FF"/></linearGradient>
+<linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="70" y1="57" x2="42" y2="73"><stop offset="0.0" stop-color="#85FDFF"/><stop offset="0.5" stop-color="#27C8FF"/><stop offset="1.0" stop-color="#4841DB"/></linearGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" rx="16.5" fill="url(#porcelain)"/>
+<path fill="url(#tide)" d="M54 26.5 C55.1 26.5 55.7 27.15 56.55 28.2 C61.5 34.315 67.8205 42.9378 71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 A20 20 0 0 1 36.6795 49 C40.1795 42.9378 46.5 34.315 51.45 28.2 C52.3 27.15 52.9 26.5 54 26.5 Z"/>
+<path fill="url(#fold)" d="M54 26.5 C55.1 26.5 55.7 27.15 56.55 28.2 C61.5 34.315 67.8205 42.9378 71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 C39.7 52.7 57.8 39.4 54 26.5 Z"/>
+<path fill="url(#swell)" d="M71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 C43.4 50.2 63.5 53.9 71.3205 49 Z"/>
+<path fill="url(#glint)" d="M51.45 28.2 C46.5 34.315 40.1795 42.9378 36.6795 49 A20 20 0 0 0 34 59 C35.2 50.4 43.7 39.6 51.45 28.2 Z"/>
+<path fill="url(#wave)" d="M40.36 73.6271 C50.7 59.3 66.9 67.3 73.563 54.8418 A20 20 0 0 1 40.36 73.6271 Z"/>
+<path fill="url(#depth)" d="M40.36 73.6271 C50.5 65.1 63.8 77.4 74 59 A20 20 0 0 1 40.36 73.6271 Z"/>
+<path fill="url(#edge)" d="M40.36 73.6271 C50.7 59.3 66.9 67.3 73.563 54.8418 C67.4 69.9 51 60.9 40.36 73.6271 Z"/>
+</svg>

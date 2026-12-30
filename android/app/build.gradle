@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+    id 'org.jetbrains.kotlin.android' version '2.0.21'
+}
+
+if (System.getenv('RAIN_ANDROID_OUT')) {
+    layout.buildDirectory.set(file(System.getenv('RAIN_ANDROID_OUT')))
+}
+// Only the release build supplies a distribution endpoint.
+def updateUrl = providers.environmentVariable('RAIN_UPDATE_URL').orElse('').get().trim()
+if (updateUrl) {
+    def uri = new URI(updateUrl)
+    if (updateUrl.size() > 1024 || uri.scheme != 'https' || !uri.host || uri.rawQuery != null ||
+            uri.rawFragment != null || uri.rawUserInfo != null || uri.normalize() != uri ||
+            !(uri.rawPath ==~ /\/[A-Za-z0-9\/_.-]+/) || uri.rawPath.endsWith('/') ||
+            !(uri.port == -1 || uri.port in 1..65535)) throw new GradleException('Invalid Rain HTTPS update URL')
+}
+android {
+    namespace 'local.rain.nativeapp'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.xiaosaik.rain'
+        minSdk 26
+        targetSdk 35
+        buildConfigField 'String', 'RAIN_UPDATE_URL', '""'
+        versionCode 47
+        versionName '0.1.0'
+    }
+    buildFeatures { buildConfig = true }
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/libraincore.so','**/libraincheck.so']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+        debug { applicationIdSuffix '.dev' }
+        // Dedicated local QA package. Does not replace Rain or expose its storage.
+        qa {
+            initWith debug
+            applicationIdSuffix '.validation'
+            matchingFallbacks = ['debug']
+        }
+        review {
+            initWith release
+            applicationIdSuffix '.review'
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    // Local and QA APKs need no installer capability. A distribution
+    // build opts in via the same validated URL used for checking the feed.
+    if (updateUrl) {
+        ['review', 'release'].each { variant ->
+            sourceSets.getByName(variant).manifest.srcFile 'src/online/AndroidManifest.xml'
+            buildTypes.getByName(variant).buildConfigField 'String', 'RAIN_UPDATE_URL', groovy.json.JsonOutput.toJson(updateUrl)
+        }
+    }
+}
+
+apply from: 'go-android.gradle'
+
+dependencies {
+    implementation 'org.yaml:snakeyaml:2.3'
+    testImplementation 'junit:junit:4.13.2'
+    // Android provides org.json on device. Some offline Gradle installations
+    // have the JVM test jar in the artifact cache without repository metadata.
+    def cachedJson = fileTree(new File(gradle.gradleUserHomeDir, 'caches/modules-2/files-2.1/org.json/json/20240303')) {
+        include '**/json-20240303.jar'
+    }
+    if (gradle.startParameter.offline && !cachedJson.empty) testImplementation cachedJson
+    else testImplementation 'org.json:json:20240303'
+}

@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:name="tide" android:pathData="M54 26.5 C55.1 26.5 55.7 27.15 56.55 28.2 C61.5 34.315 67.8205 42.9378 71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 A20 20 0 0 1 36.6795 49 C40.1795 42.9378 46.5 34.315 51.45 28.2 C52.3 27.15 52.9 26.5 54 26.5 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="44" android:startY="32" android:endX="58" android:endY="66"><item android:offset="0.0" android:color="#4AB7FF"/><item android:offset="0.33333" android:color="#7EF3FF"/><item android:offset="0.66667" android:color="#0085FB"/><item android:offset="1.0" android:color="#2434D5"/></gradient></aapt:attr>
+    </path>
+    <path android:name="fold" android:pathData="M54 26.5 C55.1 26.5 55.7 27.15 56.55 28.2 C61.5 34.315 67.8205 42.9378 71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 C39.7 52.7 57.8 39.4 54 26.5 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="68" android:startY="37" android:endX="41" android:endY="67"><item android:offset="0.0" android:color="#168AFF"/><item android:offset="0.25" android:color="#70F5FF"/><item android:offset="0.5" android:color="#2895FF"/><item android:offset="0.75" android:color="#3130D4"/><item android:offset="1.0" android:color="#1C1476"/></gradient></aapt:attr>
+    </path>
+    <path android:name="swell" android:pathData="M71.3205 49 C62 61 45.2 51.4 36.5076 68.6962 C43.4 50.2 63.5 53.9 71.3205 49 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="67" android:startY="48" android:endX="39" android:endY="66"><item android:offset="0.0" android:color="#AEFCFF"/><item android:offset="0.33333" android:color="#38CDFF"/><item android:offset="0.66667" android:color="#2074FF"/><item android:offset="1.0" android:color="#3231D2"/></gradient></aapt:attr>
+    </path>
+    <path android:name="glint" android:pathData="M51.45 28.2 C46.5 34.315 40.1795 42.9378 36.6795 49 A20 20 0 0 0 34 59 C35.2 50.4 43.7 39.6 51.45 28.2 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="48" android:startY="33" android:endX="34" android:endY="60"><item android:offset="0.0" android:color="#BCFFFF"/><item android:offset="0.5" android:color="#E5FFFF"/><item android:offset="1.0" android:color="#00ACFF"/></gradient></aapt:attr>
+    </path>
+    <path android:name="wave" android:pathData="M40.36 73.6271 C50.7 59.3 66.9 67.3 73.563 54.8418 A20 20 0 0 1 40.36 73.6271 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="69" android:startY="55" android:endX="47" android:endY="80"><item android:offset="0.0" android:color="#11E6FF"/><item android:offset="0.33333" android:color="#009DFF"/><item android:offset="0.66667" android:color="#1552ED"/><item android:offset="1.0" android:color="#4232CD"/></gradient></aapt:attr>
+    </path>
+    <path android:name="depth" android:pathData="M40.36 73.6271 C50.5 65.1 63.8 77.4 74 59 A20 20 0 0 1 40.36 73.6271 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="73" android:startY="60" android:endX="43" android:endY="76"><item android:offset="0.0" android:color="#00CFFF"/><item android:offset="0.33333" android:color="#007AFF"/><item android:offset="0.66667" android:color="#4653FD"/><item android:offset="1.0" android:color="#6465FF"/></gradient></aapt:attr>
+    </path>
+    <path android:name="edge" android:pathData="M40.36 73.6271 C50.7 59.3 66.9 67.3 73.563 54.8418 C67.4 69.9 51 60.9 40.36 73.6271 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="70" android:startY="57" android:endX="42" android:endY="73"><item android:offset="0.0" android:color="#85FDFF"/><item android:offset="0.5" android:color="#27C8FF"/><item android:offset="1.0" android:color="#4841DB"/></gradient></aapt:attr>
+    </path>
+</vector>
