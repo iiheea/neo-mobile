@@ -2,7 +2,6 @@ package local.rain.nativeapp
 
 import android.app.Dialog
 import android.graphics.*
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.text.InputFilter
 import android.text.InputType
@@ -14,7 +13,7 @@ fun RainActivity.primary(text:String, destructive:Boolean=false, click:()->Unit)
     background=pill(28,if(destructive) danger else sky,0);gravity=Gravity.CENTER;action(text,click)
 }
 
-fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null) {
+fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null,footer:View?=null) {
     networkPanel?.pause();networkPanel=null
     updateNodeSheet=null
     backups.redraw=null;backups.refreshStatus=null
@@ -22,15 +21,17 @@ fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null) {
     val a=this
     val popup=Dialog(a,R.style.RainSheet)
     val window=popup.window!!
+    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    window.setDimAmount(.48f)
     if(inner.tag=="private") window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     if(Build.VERSION.SDK_INT>=30) {
         window.setDecorFitsSystemWindows(false)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
     } else @Suppress("DEPRECATION") window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     window.setWindowAnimations(R.style.RainSheetMotion)
-    val box=row(true).apply {
+    val box=SheetColumn(a).apply {
         background=glass(32,solid=true)
-        setPadding(d(17),d(7),d(17),d(22))
+        setPadding(d(17),d(7),d(17),d(16))
     }
     box.put(View(a).apply {background=pill(4,0x7ec0d3ed,0)},d(38),d(5))
     val head=row()
@@ -39,17 +40,19 @@ fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null) {
         val wide=title.paint.measureText(name)>d(minOf(resources.configuration.screenWidthDp-18,560)-34-96)
         if(!wide)head.space(d(48))
         title.gravity=if(wide)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
-        head.put(title.wrapLines(2),0,WRAP,1f)
+        head.put(title.wrapLines(),0,WRAP,1f)
     } else {
         head.put(txt(name,17,Color.WHITE,true),WRAP,MATCH)
         head.put(headerExtra,0,MATCH,1f,left=12)
     }
     head.minimumHeight=d(60)
     head.put(roundButton(R.drawable.ic_x,"关闭"){popup.dismiss()},d(48),d(48));box.put(head)
-    val scroll=if(inner.tag=="list") null else ScrollView(a).apply {
-        isVerticalScrollBarEnabled=false;addView(inner,MATCH,WRAP)
+    val scroll=if(inner is ListView || inner is ScrollView || inner is LogViewport) null else ScrollView(a).apply {
+        isVerticalScrollBarEnabled=true;addView(inner,MATCH,WRAP)
     }
-    box.put(scroll?:inner,MATCH,WRAP,1f)
+    box.body=scroll?:inner
+    box.put(box.body)
+    if(footer!=null)box.put(footer,top=8)
     var y0=0f
     head.setOnTouchListener {_,e ->
         when(e.actionMasked) {
@@ -94,8 +97,11 @@ fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null) {
         val lower=maxOf(bottom,if(visible.height()>0 && covered<inset.height) covered else 0)
         val side=maxOf(edge,(inset.width-left-right-maxPanelWidth)/2)
         val below=lower+gap
-        if(inset.paddingBottom!=below || inset.paddingTop!=top || inset.paddingLeft!=left+side || inset.paddingRight!=right+side) {
-            inset.setPadding(left+side,top,right+side,below);requestReveal()
+        // Some devices resize the window instead of reporting IME insets.
+        // Intersect with the visible display frame, accounting for its origin.
+        val above=maxOf(top,(visible.top-location[1]).coerceIn(0,inset.height))
+        if(inset.paddingBottom!=below || inset.paddingTop!=above || inset.paddingLeft!=left+side || inset.paddingRight!=right+side) {
+            inset.setPadding(left+side,above,right+side,below);requestReveal()
         }
     }
     if(Build.VERSION.SDK_INT>=30) inset.setOnApplyWindowInsetsListener {_,i->
@@ -113,7 +119,7 @@ fun RainActivity.sheet(name:String,inner:View,headerExtra:View?=null) {
         override fun onViewAttachedToWindow(v:View){
             val tree=v.viewTreeObserver
             tree.addOnGlobalLayoutListener(layoutListener)
-            if(scroll!=null)tree.addOnGlobalFocusChangeListener(focusListener)
+            tree.addOnGlobalFocusChangeListener(focusListener)
             tree.addOnScrollChangedListener(scrollListener)
         }
         override fun onViewDetachedFromWindow(v:View){
@@ -215,8 +221,8 @@ fun RainActivity.form(source:Source?) {
     }
     box.put(txt("订阅名称",14,muted).apply{minimumHeight=d(39)},top=7);box.put(title,MATCH,maxOf(d(50),title.lineHeight+d(12)))
     if(source==null) {
-        val enable=row();enable.put(txt("导入后启用"),0,WRAP,1f);enable.put(enabled,WRAP,MATCH)
-        box.put(enable,MATCH,d(52),top=5)
+        val enable=row();enable.put(txt("导入后启用").wrapLines(),0,WRAP,1f);enable.put(enabled,WRAP,d(48))
+        enable.minimumHeight=d(52);box.put(enable,top=5)
     }
     box.put(error,MATCH,WRAP)
     lateinit var submit:TextView
@@ -270,10 +276,8 @@ fun RainActivity.form(source:Source?) {
 
 fun RainActivity.groupSheet(active:List<Source>) {
     val a=this
-    val box=row(true).apply {tag="list"}
     val all=Source(0,"全部节点")
-    val groups=ListView(a).apply {
-        divider=null;selector=ColorDrawable(Color.TRANSPARENT);itemsCanFocus=true
+    val groups=SheetList(a).apply {
         adapter=object:BaseAdapter() {
             override fun getCount()=active.size+1
             override fun getItem(i:Int)=if(i==0) all else active[i-1]
@@ -281,7 +285,7 @@ fun RainActivity.groupSheet(active:List<Source>) {
             override fun getView(i:Int,reuse:View?,parent:ViewGroup):View {
                 val line=reuse as? LinearLayout ?: row().apply {
                     minimumHeight=d(50)
-                    put(txt("●"),d(26));put(txt(""),0,WRAP,1f)
+                    put(txt("●"),d(26));put(txt("").wrapLines(),0,WRAP,1f)
                     put(icon(R.drawable.ic_check,sky),d(20),d(20))
                 }
                 val s=getItem(i)
@@ -294,8 +298,7 @@ fun RainActivity.groupSheet(active:List<Source>) {
         }
         setSelection(active.indexOfFirst{it.id==catalog.group}+1)
     }
-    box.put(groups,MATCH,d(minOf(groups.count*50,(resources.configuration.screenHeightDp*.6f).toInt())))
-    sheet("订阅分组",box)
+    sheet("订阅分组",groups)
 }
 
 fun RainActivity.checkSheet() {
@@ -308,8 +311,8 @@ fun RainActivity.checkSheet() {
         }}
     } else null
     val head=row(stackLabels).apply {pad(4,4);minimumHeight=d(44)}
-    if(stackLabels){head.put(status.wrapLines(2));head.put(count,top=3)}
-    else {head.put(status.wrapLines(2),0,WRAP,1f);head.put(count,WRAP,left=6)}
+    if(stackLabels){head.put(status.wrapLines());head.put(count,top=3)}
+    else {head.put(status.wrapLines(),0,WRAP,1f);head.put(count,WRAP,left=6)}
     box.put(head)
     val routes=note(checks.explanation(),muted,12)
     box.put(routes)
@@ -353,7 +356,7 @@ fun RainActivity.checkSheet() {
 }
 
 fun RainActivity.settingsPage(): View {
-    val a=this;val box=row(true).apply{setPadding(d(20),d(12),d(20),d(18))}
+    val a=this;val box=row(true).apply{setPadding(d(pageInset),d(12),d(pageInset),d(18))}
     fun group()=row(true).apply {
         background=glass(24)
         box.put(this,top=if(box.childCount==0) 8 else 18)

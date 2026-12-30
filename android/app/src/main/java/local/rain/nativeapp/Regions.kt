@@ -48,12 +48,16 @@ internal object Regions {
     private val codes=regionData.lineSequence().filter {it.isNotEmpty()}.map {it.take(2)}.toSet()
     private val names=mutableMapOf<String,String>()
     private val country=mutableMapOf<String,String>()
+    private val displayNames=mutableMapOf<String,String>()
     private fun normalize(text:String)=Normalizer.normalize(text,Normalizer.Form.NFKC).uppercase(Locale.ROOT)
     init {
         for(line in (regionData+aliases).lineSequence().filter {it.isNotBlank()}) {
             val parts=line.split('|');val code=parts.first()
             require(code in codes)
             country.putIfAbsent(code,parts.drop(1).joinToString(" "))
+            parts.drop(1).firstOrNull {alias->alias.any {it in '\u3400'..'\u9fff'}}?.let {
+                displayNames.putIfAbsent(code,it)
+            }
             for(alias in parts.drop(1)) {
                 val key=normalize(alias)
                 names[key]=code
@@ -62,6 +66,20 @@ internal object Regions {
     }
     fun valid(code:String)=code in codes
     fun search(code:String)=country[code].orEmpty()
+    // A flag is a separate image. Keep its meaning in the text as well when
+    // the provider's only description of the region was that flag.
+    fun displayLabel(label:String,flag:String):String {
+        if(!valid(flag))return label
+        val region=when(flag) {
+            "hk"->"香港"
+            "mo"->"澳门"
+            "tw"->"台湾"
+            else->displayNames[flag]?:flag.uppercase(Locale.ROOT)
+        }
+        if(pairs.matches(label))return region
+        if(match(label)==flag)return label
+        return "$region · $label"
+    }
     private val pairs=Regex("[\\x{1F1E6}-\\x{1F1FF}]{2}")
     private fun emojiCode(emoji:String)=listOf(0,2).map { ('a'.code+emoji.codePointAt(it)-0x1f1e6).toChar() }.joinToString("")
     fun title(text:String):String {

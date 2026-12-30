@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -72,10 +73,8 @@ private fun RainActivity.recordingOptions(q:LogFilter,cursor:LogCursor) {
 }
 
 internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCursor()) {
-    val box=row(true).apply{tag="list"}
     val body=row(true)
     val scroll=ScrollView(this).apply{isVerticalScrollBarEnabled=true;addView(body,MATCH,WRAP)}
-    val controls=row(true)
     val entry=lineInput(q.text,if(stackLabels)"搜索" else "搜索站点、IP 或事件")
     entry.contentDescription="搜索站点、IP 或事件"
     fun query()=q.copy(text=entry.text.toString().trim())
@@ -85,7 +84,6 @@ internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCu
     top.put(entry,0,WRAP,1f)
     top.put(icon(R.drawable.ic_magnifyingglass,sky).apply{pad(12,12);action("查找"){search()}},d(48),d(48),left=5)
     top.put(icon(R.drawable.ic_arrowclockwise,muted).apply{pad(12,12);action("刷新"){search()}},d(48),d(48),left=4)
-    controls.put(top)
     var high=cursor.before
     fun position()=LogCursor(high,scroll.scrollY,cursor.newer)
     val filters=row()
@@ -109,7 +107,6 @@ internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCu
     filter("筛选","筛选日志",q.since>0 || q.session.isNotEmpty() || q.kind !in listOf("","flow")){
         logFilter(query(),position())
     }
-    controls.put(filters,top=7)
     val dock=row()
     val recording=txt(captureLabel(),13,if(journal.recording)mint else muted).wrapLines().apply{
         minimumHeight=d(48);pad(2,5)
@@ -133,17 +130,7 @@ internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCu
         dock.put(export,WRAP,WRAP,left=8)
     }
     footer.put(dock)
-    // On short displays there is only one scrolling surface. Otherwise
-    // search and export stay reachable, even after scrolling a full page.
-    val short=resources.configuration.run {screenHeightDp<590 || fontScale>=1.55f && screenHeightDp<740}
-    if(short) {
-        body.put(controls);body.put(footer,top=7)
-        box.put(scroll,MATCH,d((resources.configuration.screenHeightDp*.8f).toInt()))
-    } else {
-        box.put(controls)
-        box.put(scroll,MATCH,d((resources.configuration.screenHeightDp*.51f).toInt()),1f,top=6)
-        box.put(footer,top=6)
-    }
+    val box=LogViewport(this,top,filters,scroll,body,footer)
     if(q.since>0 || q.session.isNotEmpty() || q.group.isNotEmpty() || q.kind !in listOf("","flow"))
         body.put(note(q.scope(),sky,13))
     if(cursor.newer!=null)
@@ -201,7 +188,7 @@ internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCu
             if(stackLabels){head.put(category);head.put(stamp,top=3)}
             else {head.put(category,0,WRAP,1f);head.put(stamp,WRAP,left=7)}
             line.put(head)
-            line.put(txt(title+count,15,Color.WHITE,true).wrapLines(2),top=5)
+            line.put(txt(title+count,15,Color.WHITE,true).wrapLines(),top=5)
             val details=buildList {
                 if(r.site.isNotEmpty())add(r.title)
                 if(r.open && r.detail)add("未收到结束记录")
@@ -222,5 +209,50 @@ internal fun RainActivity.history(q:LogFilter=LogFilter(),cursor:LogCursor=LogCu
                 scroll.post{if(dialog===owner)scroll.scrollTo(0,cursor.y)}
             }
         })
+    }
+}
+
+// The input must stay attached when the IME appears. If pinning the
+// filters and actions would squeeze out the entries, let those two rows
+// scroll with the log. Never size the panel from the physical display.
+internal class LogViewport(
+    a:RainActivity,private val search:View,private val filters:View,
+    private val scroll:ScrollView,private val entries:LinearLayout,private val actions:View
+):LinearLayout(a) {
+    private var pinned=true
+    private val gap=a.d(6)
+    private val minimumList=a.d(88)
+    init {
+        orientation=VERTICAL
+        put(search)
+        put(filters,top=6)
+        put(scroll,MATCH,0,1f,top=6)
+        put(actions,top=6)
+    }
+    private fun pin(enabled:Boolean) {
+        if(pinned==enabled)return
+        val old=if(pinned)this else entries
+        old.removeView(filters)
+        old.removeView(actions)
+        if(enabled) {
+            addView(filters,1,LayoutParams(MATCH,WRAP).apply {topMargin=gap})
+            put(actions,top=6)
+        } else {
+            entries.addView(filters,0,LayoutParams(MATCH,WRAP))
+            entries.addView(actions,1,LayoutParams(MATCH,WRAP).apply {topMargin=gap;bottomMargin=gap})
+        }
+        pinned=enabled
+    }
+    override fun onMeasure(w:Int,h:Int) {
+        if(MeasureSpec.getMode(h)==MeasureSpec.AT_MOST) {
+            val available=MeasureSpec.getSize(h)
+            val free=MeasureSpec.makeMeasureSpec(0,MeasureSpec.UNSPECIFIED)
+            search.measure(w,free)
+            filters.measure(w,free)
+            actions.measure(w,free)
+            val rows=search.measuredHeight+filters.measuredHeight+actions.measuredHeight+3*gap
+            pin(available>=rows+minimumList)
+        }
+        super.onMeasure(w,MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(h),MeasureSpec.EXACTLY))
     }
 }

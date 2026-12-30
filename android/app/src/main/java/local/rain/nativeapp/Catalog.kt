@@ -30,7 +30,8 @@ internal fun measurementAge(stamp:Long,now:Long=System.currentTimeMillis()):Stri
     }
 }
 
-data class Node(val id:Int,val source:Source,val flag:String,val name:String,val protocol:String,var ms:Int=Int.MAX_VALUE) {
+data class Node(val id:Int,val source:Source,val flag:String,val name:String,val protocol:String,var ms:Int=Int.MAX_VALUE,
+                internal val sourceLabel:String=name) {
     var measuredAt=0L
     var lastCode=0
     var differentNetwork=false
@@ -75,19 +76,32 @@ fun address(text:String):URI?=runCatching {
         !it.host.isNullOrBlank() && it.userInfo==null && it.port in -1..65535}
 }.getOrNull()
 
-// Match repeated labels by occurrence, just like Catalog.importFeed. A
-// matching label alone never proves the running endpoint is unchanged.
+// The region is part of the identity even when two emoji prefixes have
+// already been removed by an earlier build. Always match the same slots
+// for UI selection and for the independent comparison of outbound bytes.
+private val Server.slot get()=Triple(label,protocol,flag)
 internal fun retainedNodeIds(old:List<Server>, incoming:List<Server>, same:(Int,Int)->Boolean):Set<Int> {
-    val slots=old.indices.groupBy {old[it].label to old[it].protocol}.mapValues {java.util.ArrayDeque(it.value)}
+    val slots=old.indices.groupBy {old[it].slot}.mapValues {java.util.ArrayDeque(it.value)}
     return buildSet {
         incoming.forEachIndexed {index,server->
-            val prior=slots[server.label to server.protocol]?.pollFirst()
-            if(prior!=null && old[prior].flag==server.flag && same(prior,index)) add(old[prior].id)
+            val prior=slots[server.slot]?.pollFirst()
+            if(prior!=null && same(prior,index)) add(old[prior].id)
         }
     }
 }
 
-private fun nodes(s:Source)=s.feed?.servers.orEmpty().map {Node(it.id,s,it.flag,it.label,it.protocol)}
+private fun nodes(s:Source):List<Node> {
+    val used=HashSet<String>()
+    val sequence=HashMap<String,Int>()
+    return s.feed?.servers.orEmpty().map { server->
+        val base=Regions.displayLabel(server.label,server.flag)
+        var title=base
+        var n=sequence[base]?:1
+        while(!used.add(title.lowercase(java.util.Locale.ROOT)))title="$base · ${++n}"
+        sequence[base]=n
+        Node(server.id,s,server.flag,title,server.protocol,sourceLabel=server.label)
+    }
+}
 
 // The visible group matters even if only one source is enabled. Reordering
 // a list as results arrive does not change the set of targets.
@@ -145,9 +159,9 @@ class Catalog(val sources:MutableList<Source> = mutableListOf()) {
         source.feed?.let{old->
             if(FeedDiff.check(old,feed,retained,0).newRevision(old))source.previous=snapshot(old,preferred)
         }
-        val previous=source.feed?.servers.orEmpty().groupBy {it.label to it.protocol}.mapValues {java.util.ArrayDeque(it.value)}
+        val previous=source.feed?.servers.orEmpty().groupBy {it.slot}.mapValues {java.util.ArrayDeque(it.value)}
         val assigned=feed.servers.map {server->
-            val old=previous[server.label to server.protocol]?.pollFirst()
+            val old=previous[server.slot]?.pollFirst()
             server.copy(id=old?.id?:nextNode--)
         }
         previous.values.forEach {queue->queue.forEach {stars.remove(it.id)}}

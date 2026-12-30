@@ -7,16 +7,16 @@ import android.view.*
 import android.widget.*
 import java.util.Locale
 
-private fun RainActivity.list(bottom:Int=90) = ListView(this).apply {
+private fun RainActivity.list() = ListView(this).apply {
     divider=null;dividerHeight=0;selector=ColorDrawable(Color.TRANSPARENT)
     // Keep top padding out of ListView: the internal list padding is not
     // available when restoring a saved scroll offset before the first measure.
     // The lens must only sample the wallpaper at the bottom of a list.
     // Keep the scroll range and fade on the same side of the navigation bar.
-    setPadding(d(20),0,d(20),if(bottom==0) 0 else d(73))
+    setPadding(d(pageInset),0,d(pageInset),navSpace)
     clipToPadding=true
     isVerticalFadingEdgeEnabled=true
-    setFadingEdgeLength(d(if(bottom==0) 12 else 21))
+    setFadingEdgeLength(d(21))
     isVerticalScrollBarEnabled=false;itemsCanFocus=true
 }
 
@@ -52,8 +52,9 @@ private class NodeAdapter(val a:RainActivity, var rows:List<Node>, val quick:Boo
             badge.addView(flag,FrameLayout.LayoutParams(d(34),d(34),Gravity.CENTER))
             badge.addView(tick,FrameLayout.LayoutParams(d(17),d(17),Gravity.BOTTOM or Gravity.END))
             main.put(badge,if(stackLabels)d(36) else d(42),d(42));val texts=row(true)
-            texts.put(name.wrapLines(2))
-            texts.put(detail.wrapLines(),top=2)
+            texts.put(name.wrapLines())
+            // Balance the status at word boundaries on narrow, enlarged rows.
+            texts.put(detail.wrapLines().apply{breakStrategy=Layout.BREAK_STRATEGY_BALANCED},top=2)
             main.put(texts,0,WRAP,1f,left=if(stackLabels)6 else 10)
             if(stackLabels)texts.put(delay,top=2) else main.put(delay,WRAP,left=4)
             card.put(main,0,WRAP,1f)
@@ -149,7 +150,7 @@ fun RainActivity.nodesPage():View {
     val a=this
     val active=catalog.sources.filter {it.enabled}
     if(active.isEmpty()) return emptyPage(R.drawable.ic_globehemispherewest,"暂无可用节点","前往订阅页管理订阅  ›").apply {getChildAt(0).action{go(2,true)}}
-    val list=list();val head=row(true).apply { setPadding(d(20),d(12),d(20),0) };val search=row()
+    val list=list();val head=row(true).apply { setPadding(d(pageInset),d(12),d(pageInset),0) };val search=row()
     val adapter=NodeAdapter(a,emptyList())
     val star=txt("",14,amber,true).apply{gravity=Gravity.CENTER;pad(12)}
     val empty=txt("没有匹配的节点",14,muted).apply {gravity=Gravity.CENTER}
@@ -232,11 +233,11 @@ fun RainActivity.nodesPage():View {
 }
 
 fun RainActivity.nodeSheet(s:Source?) {
-    val box=row(true).apply {tag="list"}
+    val box=row(true)
     val preview:((Feed)->Unit)?=s?.let {source->
-        val title=txt("",15,tint(source)).wrapLines(2);box.put(title)
-        val details=txt("",13,muted).wrapLines(2);box.put(details,top=3)
-        val traffic=row(stackLabels);val upload=txt("",13,amber);val download=txt("",13,sky)
+        val title=txt("",15,tint(source)).wrapLines();box.put(title)
+        val details=txt("",13,muted).wrapLines();box.put(details,top=3)
+        val traffic=row(stackLabels);val upload=txt("",13,amber).wrapLines();val download=txt("",13,sky).wrapLines()
         if(stackLabels){traffic.put(upload);traffic.put(download)}
         else {traffic.put(upload,0,WRAP,1f);traffic.put(download,0,WRAP,1f)}
         box.put(traffic,top=3);box.space(d(7))
@@ -251,8 +252,10 @@ fun RainActivity.nodeSheet(s:Source?) {
         ::bind
     }
     val nodes=NodeAdapter(this,emptyList(),true,s!=null)
-    val list=list(0).apply {setPadding(0,0,0,0);adapter=nodes}
-    box.put(list,MATCH,0)
+    val list=SheetList(this).apply {
+        if(s!=null)addHeaderView(box,null,false)
+        adapter=nodes
+    }
     var displayed:Feed?=null
     fun update() {
         // Refresh the open dialog in place when a download finishes. Avoid
@@ -260,17 +263,13 @@ fun RainActivity.nodeSheet(s:Source?) {
         val feed=s?.feed
         if(feed!=null && feed!==displayed) {preview?.invoke(feed);displayed=feed}
         nodes.rows=if(s==null) catalog.filtered(filter=0) else catalog.items(s).sortedBy{it.ms}
-        val approx=if(stackLabels)d(145) else nodeRowHeight()+d(9)
-        val ratio=if(s!=null && stackLabels).34f else .48f
-        val targetHeight=minOf(nodes.count*approx,d((resources.configuration.screenHeightDp*ratio).toInt()))
-        if(list.layoutParams.height!=targetHeight) list.layoutParams=list.layoutParams.apply {height=targetHeight}
         nodes.notifyDataSetChanged()
     }
     update()
-    if(s!=null) box.put(primary(if(s.enabled)"查看分组" else "启用并查看分组"){
+    val footer=if(s==null)null else primary(if(s.enabled)"查看分组" else "启用并查看分组"){
         if(!s.enabled) {catalog.change(s,true);save(true)};catalog.group=s.id;query="";starsOnly=false;go(1,true)
-    },MATCH,d(50),top=10)
-    sheet(if(s==null)"选择节点" else "节点预览",box)
+    }.wrapLines().apply{minimumHeight=d(50)}
+    sheet(if(s==null)"选择节点" else "节点预览",list,footer=footer)
     updateNodeSheet=::update
 }
 
@@ -295,7 +294,7 @@ private class SourceRow(private val a: RainActivity,private val changed:()->Unit
         // cloud and gap next to the thumb must not open an editor.
         val head=row();cloud.pad(8,8);head.put(cloud,d(40),d(40))
         val labels=row(true)
-        labels.put(name.wrapLines(2))
+        labels.put(name.wrapLines())
         if(!stackLabels)labels.put(days.wrapLines(),top=3)
         head.put(labels,0,WRAP,1f,left=if(stackLabels)8 else 11)
         head.put(toggle,WRAP,d(48),left=14)
@@ -318,7 +317,8 @@ private class SourceRow(private val a: RainActivity,private val changed:()->Unit
         }
         preview.gravity=Gravity.CENTER
         flags.forEachIndexed {i,f-> preview.put(f,d(22),d(22),left=if(i==0)0 else -6)}
-        preview.put(detail.wrapLines(),WRAP,WRAP,left=if(wide || twoRows)7 else 0)
+        if(twoRows || wide)preview.put(detail.wrapLines(),WRAP,WRAP,left=7)
+        else preview.put(detail.wrapLines().apply{gravity=Gravity.CENTER},0,WRAP,1f)
         preview.put(icon(R.drawable.ic_caretright,muted),d(13),d(13),left=4)
         preview.minimumHeight=d(48)
         preview.action{nodeSheet(source)}

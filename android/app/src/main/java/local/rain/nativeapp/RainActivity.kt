@@ -43,6 +43,9 @@ open class RainActivity : Activity() {
     var connectionIssue:String?=null
         private set
     private lateinit var nav: LensBar
+    internal val pageInset get()=if(resources.configuration.screenWidthDp<360)14 else 20
+    private val barHeight by lazy {maxOf(d(56),d(39)+txt("首页",11).lineHeight)}
+    internal val navSpace get()=barHeight+d(8)
     private val names = listOf("首页","节点","订阅","设置")
     val routes=listOf("规则","全局","直连")
     internal val journal by lazy{ LogBook.get(this) }
@@ -141,7 +144,7 @@ open class RainActivity : Activity() {
         }
         safe.addOnLayoutChangeListener {v,l,_,r,_,old,_,end,_->if(r-l!=end-old) v.requestApplyInsets()}
         nav=LensBar(this,names,page,intArrayOf(R.drawable.ic_house,R.drawable.ic_globehemispherewest,R.drawable.ic_cloud,R.drawable.ic_gearsix)) { go(it) }
-        safe.addView(nav,FrameLayout.LayoutParams(MATCH,d(66),Gravity.BOTTOM).apply {setMargins(d(20),0,d(20),d(2))})
+        safe.addView(nav,FrameLayout.LayoutParams(MATCH,barHeight,Gravity.BOTTOM).apply {setMargins(d(pageInset),0,d(pageInset),d(2))})
         setContentView(root)
         root.viewTreeObserver.addOnScrollChangedListener {scene.reposition(content)}
         render()
@@ -238,7 +241,7 @@ open class RainActivity : Activity() {
     private fun buildScreen():Screen {
         pageList=null;updateNodeList=null
         val body=row(true)
-        top=row().apply {pad(21);minimumHeight=d(56)};body.put(top)
+        top=row().apply {pad(pageInset+1);minimumHeight=d(48)};body.put(top)
         val title=txt(if(page==0) "Rain" else names[page],if(page==0) 36 else 32,Color.WHITE,true)
         top.put(title,0,WRAP,1f)
         val button=when(page) {
@@ -258,7 +261,7 @@ open class RainActivity : Activity() {
         body.put(view,MATCH,0,1f)
         // Padding can hide the last item while Android reports no remaining
         // scroll range. Reserve the floating navigation area outside the viewport.
-        if(view is ScrollView)(view.layoutParams as LinearLayout.LayoutParams).bottomMargin=d(76)
+        if(view is ScrollView)(view.layoutParams as LinearLayout.LayoutParams).bottomMargin=navSpace
         return Screen(PageLayer(this,body,home),top,home,pageList,updateNodeList)
     }
     fun updateProbeButton() {

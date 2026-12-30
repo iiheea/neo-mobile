@@ -17,6 +17,20 @@ class GitHubReleaseTest {
     private val asset=URI(path+app.name)
     private val cdn="https://release-assets.githubusercontent.com/github-production-release-asset/1431926042/22222222-3333-4444-aaaa-777777777777?example=1"
 
+    @Test fun updateWithinOnePublicVersionKeepsTheInstalledFeedAndSigner() {
+        val next=AppRelease.read(File("src/test/resources/48.rainapp").readText())
+        assertEquals(48L,next.code)
+        assertEquals(app.version,next.version)
+        assertEquals(app.signer,next.signer)
+        assertEquals(asset,releaseAsset(feed,next))
+        val installed=CurrentApp(app.id,app.code,app.signer,35,setOf(app.abi),app.sha)
+        assertEquals(UpdateVerdict.NEW,compareRelease(installed,next,app.code,app.sha))
+        val updated=installed.copy(code=next.code,sha=next.sha)
+        assertEquals(UpdateVerdict.SAME,compareRelease(updated,next,next.code,next.sha))
+        assertEquals(UpdateVerdict.OLD,compareRelease(updated,app))
+        assertFalse(next.sameFile(app))
+    }
+
     @Test fun officialReleaseAndLegacyPrivateChannel(){
         assertEquals("com.xiaosaik.rain",app.id)
         assertEquals("0.1.0",app.version)

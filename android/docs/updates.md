@@ -20,4 +20,6 @@ APK 文件名
 
 [清单公钥和规则公钥](../app/src/main/java/local/rain/nativeapp/SignedData.kt)分开维护。GitHub 清单只允许跳转到本仓库的数字版本标签和相应仓库 ID 的 HTTPS 附件地址。APK 从已签名版本的固定标签下载。应用核对包名、版本、证书、架构、系统要求、大小与摘要，再交由系统确认。拒绝降级和同一构建号下内容不同的文件。安装不使用公共存储目录。
 
-发布新版本时递增构建号，使用新的三段式版本号、标签 vX.Y.Z 和文件名 Rain-X.Y.Z-arm64-v8a.apk。将 APK 和 Rain-Android.rainapp 与源码、依赖源码及 SHA256SUMS.txt 先上传同一草稿，核验完毕再发布。避免替换已公开的同版本文件。
+是否可升级以 Android 内部构建号（versionCode）为准。同一版本号（versionName）下的修复可直接覆盖安装。构建 47 和 48 的版本号均为 0.1.0。
+
+同版本的正式安装包、应用清单和校验文件沿用固定下载地址。旧构建保留在发布附件中。每个构建的准确源码可通过构建标签查阅，构建 47 对应 [v0.1.0](https://github.com/iiheea/neo-mobile/tree/v0.1.0/android)，构建 48 对应 [android-build-48](https://github.com/iiheea/neo-mobile/tree/android-build-48/android)。发布页中手动打包的 Rain 源码 ZIP 对应下载入口的当前构建。GitHub 自动生成的 Source code 对应原始版本标签。

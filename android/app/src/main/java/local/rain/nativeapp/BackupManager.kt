@@ -11,7 +11,7 @@ internal data class BackupRef(val source:Int,val node:Int,val identity:String) {
     companion object {
         fun create(n:Node,feed:Feed,raw:String):BackupRef{
             require(n.source.enabled && feed.fingerprint.isNotEmpty() && raw.isNotEmpty())
-            val value=JSONArray(listOf(n.source.id,n.id,feed.fingerprint,n.flag,n.protocol,n.name,raw))
+            val value=JSONArray(listOf(n.source.id,n.id,feed.fingerprint,n.flag,n.protocol,n.sourceLabel,raw))
             return BackupRef(n.source.id,n.id,value.toString().toByteArray().digestHex())
         }
         fun encode(refs:List<BackupRef>):String {

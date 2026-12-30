@@ -60,6 +60,8 @@ abstract class MotionSurface(ctx:Context,private val clock:MotionClock,w:Int,h:I
     private var queue:Handler?=null
     private var moving=false
     private var ready=false
+    private var inBounds=true
+    private var pageVisible=true
     init {
         setZOrderOnTop(true)
         holder.setFormat(PixelFormat.TRANSLUCENT)
@@ -76,7 +78,17 @@ abstract class MotionSurface(ctx:Context,private val clock:MotionClock,w:Int,h:I
     }
     fun pageOpacity(value:Float) {
         if(android.os.Build.VERSION.SDK_INT>=34) alpha=value
-        else visibility=if(value>=.55f) VISIBLE else INVISIBLE
+        else {pageVisible=value>=.55f;syncVisibility()}
+    }
+    // An on-top SurfaceView does not always inherit an ancestor's clip.
+    // Never paint particles over the page header or the navigation controls.
+    fun inViewport(inside:Boolean) {
+        if(inBounds==inside)return
+        inBounds=inside
+        syncVisibility()
+    }
+    private fun syncVisibility() {
+        visibility=if(pageVisible && inBounds) VISIBLE else INVISIBLE
     }
     protected abstract fun drawAt(now:Long)
     protected inline fun present(draw:(Canvas)->Unit) {
@@ -109,12 +121,16 @@ abstract class MotionSurface(ctx:Context,private val clock:MotionClock,w:Int,h:I
     }
 }
 
-class ParticleLayer(ctx:RainActivity,clock:MotionClock,diameterDp:Int):MotionSurface(ctx,clock,ParticleField.SIZE,ParticleField.SIZE) {
+class ParticleLayer(ctx:RainActivity,clock:MotionClock):MotionSurface(ctx,clock,ParticleField.SIZE,ParticleField.SIZE) {
     private val particles=ParticleField()
     private val orbit=ctx.orbit
     private val pixels=particleBitmap()
     private val canvas=Canvas(pixels)
-    private val ring=ConnectionRing(ParticleField.SIZE,diameterDp)
+    @Volatile private var ring=ConnectionRing(ParticleField.SIZE,192)
+    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) {
+        super.onSizeChanged(w,h,oldw,oldh)
+        if(w>0)ring=ConnectionRing(ParticleField.SIZE,(w/resources.displayMetrics.density).roundToInt().coerceAtLeast(1))
+    }
     @Volatile private var pendingSince=-1L
     fun connecting(pending:Boolean) {
         if(!pending)pendingSince=-1L
