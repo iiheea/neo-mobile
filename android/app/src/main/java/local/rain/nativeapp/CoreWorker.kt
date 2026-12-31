@@ -109,7 +109,7 @@ internal class CoreWorker(context:Context) {
             read(worker.reader){
                 watchdog.clear()
                 watchdog.requireReply(op)
-                if(op=="probe")watchdog.arm(20000)
+                if(op=="probe" || op=="update")watchdog.arm(20000)
             }
             watchdog.clear()
             watchdog.requireReply(op)

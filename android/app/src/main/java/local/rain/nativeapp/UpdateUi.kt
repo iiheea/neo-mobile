@@ -2,6 +2,10 @@ package local.rain.nativeapp
 
 import android.app.NotificationManager
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import java.net.InetSocketAddress
+import java.net.Proxy
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
@@ -10,56 +14,71 @@ import android.content.Context
 internal const val NOTIFICATIONS=73
 
 internal fun RainActivity.updatePage() {
-    val box=row(true)
     val u=updates
-    box.put(note("Rain "+appVersion(BuildConfig.VERSION_NAME,BuildConfig.VERSION_CODE.toLong()),sky,17))
-    when {
-        u.busy -> {
-            box.put(note(u.status))
-            box.put(choice(if(u.downloading)"取消下载" else "取消检查",danger){u.cancel();updatePage()},top=8)
-        }
-        releaseUrl(u.url)==null -> box.put(note("测试版暂未开放在线更新"))
-        else -> {
-            if(u.status.isNotBlank())box.put(note(u.status))
-            val next=u.available?.takeIf{it.code>BuildConfig.VERSION_CODE}
-            if(next!=null){
-                box.put(note(next.changes))
-                box.put(primary("下载更新 · "+packageSize(next.size)){
-                    authorizeNetwork("下载更新",u.url){link->u.download(link,next)}
-                },MATCH,d(52),top=8)
-            }else{
-                box.put(primary("检查更新"){
-                    authorizeNetwork("检查更新",u.url){u.checkRemote(it)}
-                },MATCH,d(52),top=10)
-            }
-        }
+    val next=u.available?:return
+    val box=row(true)
+    box.put(note("Rain "+appVersion(next.version,next.code),sky,17))
+    box.put(note(next.changes))
+    val progress=u.status.takeIf{it.isNotBlank()}?.let{note(it)}
+    if(progress!=null)box.put(progress)
+    val action=if(u.busy)choice("取消下载",danger){u.cancel();updatePage()}
+    else primary("下载更新 · "+packageSize(next.size)){u.download(next)}
+    action.wrapLines()
+    action.minimumHeight=d(52)
+    sheet("应用更新",box,footer=action)
+    u.show(dialog,progress)
+}
+
+internal class UpdateRoute(val link:SystemLink,val node:UpdateNode?=null,val proxy:Proxy?=null) {
+    fun matches(other:UpdateRoute?)=other!=null && sameLink(other.link) && proxy==other.proxy &&
+        node?.feed===other.node?.feed && node?.index==other.node?.index
+    fun sameLink(other:SystemLink?)=other!=null && link.net==other.net && link.policy.revision==other.policy.revision
+}
+
+// Rain excludes its own UID from the VPN. Use the live node or the enabled
+// selection, even before the user has started the VPN. Never start a tunnel.
+internal fun RainActivity.updateRoute():UpdateRoute? {
+    if(BuildConfig.RAIN_UPDATE_URL!=GITHUB_FEED)return updateLink()?.let{UpdateRoute(it)}
+    val live=Tunnel.session?.takeIf {Tunnel.phase==Catalog.Phase.CONNECTED && it.mode!=2}
+    val node=if(live!=null)UpdateNode(live.feed,live.index) else {
+        val selected=catalog.current
+        val feed=selected?.source?.takeIf{it.enabled}?.feed
+        val index=feed?.servers?.indexOfFirst {it.id==selected.id}?:-1
+        if(feed!=null && index>=0 && feed.sealedNodes.isNotEmpty())UpdateNode(feed,index) else null
     }
-    sheet("应用更新",box)
-    u.show(dialog)
+    if(node!=null) {
+        updateLink(throughNode=true)?.let{return UpdateRoute(it,node)}
+        // An external VPN can be the only default network visible to this UID.
+        return systemUpdateProxy()?.takeIf{it.link.policy.transport=="VPN"}
+    }
+    return systemUpdateProxy()
+}
+
+// With no Rain profile, only an explicitly configured OS proxy or another
+// active VPN can carry a GitHub request. Do not retry a failed node directly.
+internal fun RainActivity.systemUpdateProxy():UpdateRoute? {
+    val cm=getSystemService(ConnectivityManager::class.java)
+    val net=cm.activeNetwork?:return null
+    val caps=cm.getNetworkCapabilities(net)?:return null
+    val vpn=caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+    if((vpn && Tunnel.phase!=Catalog.Phase.OFF) || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))return null
+    val link=SystemLink.from(net,caps,cm.getLinkProperties(net),false,allowVpn=vpn)
+    if(link.policy.unusable)return null
+    if(vpn)return UpdateRoute(link)
+    if(!allowsUpdate(link.policy,device.network,Tunnel.bearer?.policy,throughNode=true))return null
+    val p=cm.defaultProxy?:return null
+    val host=p.host?.takeIf {it.isNotBlank()}?:return null
+    if(p.port !in 1..65535)return null
+    return UpdateRoute(link,proxy=Proxy(Proxy.Type.HTTP,InetSocketAddress.createUnresolved(host,p.port)))
 }
 
 // The synchronous Android network snapshot has no per-UID blocked bit.
 // Require agreement with our latest callback before accessing the channel.
-internal fun RainActivity.updateLink():SystemLink? {
+internal fun RainActivity.updateLink(throughNode:Boolean=false):SystemLink? {
     val link=SystemLink.current(this)
-    val p=link.policy
-    val observed=device.network
-    if(link.net==null || p.unusable || !p.validated || !observed.canMeasure ||
-        observed.handle!=p.handle || observed.revision!=p.revision || !Tunnel.networkReady)return null
-    val tunnel=Tunnel.bearer?.policy
-    if(tunnel!=null && (tunnel.unusable || !tunnel.validated || tunnel.revision!=p.revision))return null
+    if(link.net==null || !Tunnel.networkReady ||
+        !allowsUpdate(link.policy,device.network,Tunnel.bearer?.policy,throughNode))return null
     return link
-}
-private fun RainActivity.authorizeNetwork(title:String,url:String,go:(SystemLink)->Unit) {
-    val link=updateLink()
-    if(link==null){notice("当前网络不可用");return}
-    val p=link.policy
-    val host=releaseUrl(url)?.host?:return
-    val cost=if(p.metered)" · 计费网络" else ""
-    confirmAction(title,"本次直连 $host$cost，不经过节点。","继续",back={updatePage()}){
-        if(updateLink()!=link || updates.url!=url){notice("网络或渠道已变化，请重新确认");updatePage()}
-        else go(link)
-    }
 }
 
 internal fun RainActivity.notificationPage(){

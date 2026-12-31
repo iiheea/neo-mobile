@@ -21,6 +21,8 @@ import (
 )
 
 type request struct {
+	UpdateURL   string
+	UpdateLimit int64
 	Backup      string
 	Op          string
 	Nodes       []string
@@ -168,6 +170,10 @@ func main() {
 	bootstrap = req.DNS
 	initDNS(req)
 	switch req.Op {
+	case "update":
+		if err := runUpdate(req, commands(input), os.Stdout); err != nil {
+			fmt.Println("failed", failureCode(err))
+		}
 	case "probe":
 		probeLoop(req.Nodes, input, req.Parallel)
 	case "start", "sites":

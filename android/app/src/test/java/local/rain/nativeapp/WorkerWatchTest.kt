@@ -7,6 +7,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 class WorkerWatchTest{
+    @Test fun stalledUpdateReportsNetworkTimeout() {
+        lateinit var fire:Runnable
+        val watch=WorkerWatch({task,_->fire=task},{},{})
+        watch.arm(20000)
+        fire.run()
+        assertThrows(java.net.SocketTimeoutException::class.java){watch.requireReply("update")}
+    }
     @Test fun lateTimerNeverClosesReusedWorker(){
         val queue=mutableListOf<Pair<Runnable,Long>>()
         val removed=mutableListOf<Runnable>()

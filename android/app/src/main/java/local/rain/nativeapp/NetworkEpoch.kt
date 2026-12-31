@@ -1,5 +1,14 @@
 package local.rain.nativeapp
 
+// Failure to reach Android's own validation site says nothing about a
+// selected proxy. Still honour blocks, captive portals and network changes.
+internal fun allowsUpdate(link:LinkPolicy,observed:NetworkInfo,tunnel:LinkPolicy?,throughNode:Boolean):Boolean {
+    if(link.unusable || observed.blocked || observed.transport.isEmpty() ||
+        observed.handle!=link.handle || observed.revision!=link.revision)return false
+    if(tunnel!=null && (tunnel.unusable || tunnel.revision!=link.revision))return false
+    return throughNode || (link.validated && observed.canMeasure && tunnel?.validated!=false)
+}
+
 /** A callback is a proposal until the worker acknowledges that exact version. */
 internal class NetworkEpoch(initial:LinkPolicy) {
     var target=initial

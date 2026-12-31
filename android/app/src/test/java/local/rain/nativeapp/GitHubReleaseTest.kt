@@ -18,17 +18,21 @@ class GitHubReleaseTest {
     private val cdn="https://release-assets.githubusercontent.com/github-production-release-asset/1431926042/22222222-3333-4444-aaaa-777777777777?example=1"
 
     @Test fun updateWithinOnePublicVersionKeepsTheInstalledFeedAndSigner() {
-        val next=AppRelease.read(File("src/test/resources/48.rainapp").readText())
-        assertEquals(48L,next.code)
-        assertEquals(app.version,next.version)
-        assertEquals(app.signer,next.signer)
-        assertEquals(asset,releaseAsset(feed,next))
-        val installed=CurrentApp(app.id,app.code,app.signer,35,setOf(app.abi),app.sha)
-        assertEquals(UpdateVerdict.NEW,compareRelease(installed,next,app.code,app.sha))
-        val updated=installed.copy(code=next.code,sha=next.sha)
-        assertEquals(UpdateVerdict.SAME,compareRelease(updated,next,next.code,next.sha))
-        assertEquals(UpdateVerdict.OLD,compareRelease(updated,app))
-        assertFalse(next.sameFile(app))
+        var prior=app
+        for(code in 48L..49L) {
+            val next=AppRelease.read(File("src/test/resources/$code.rainapp").readText())
+            assertEquals(code,next.code)
+            assertEquals(app.version,next.version)
+            assertEquals(app.signer,next.signer)
+            assertEquals(asset,releaseAsset(feed,next))
+            val installed=CurrentApp(prior.id,prior.code,prior.signer,35,setOf(prior.abi),prior.sha)
+            assertEquals(UpdateVerdict.NEW,compareRelease(installed,next,prior.code,prior.sha))
+            val updated=installed.copy(code=next.code,sha=next.sha)
+            assertEquals(UpdateVerdict.SAME,compareRelease(updated,next,next.code,next.sha))
+            assertEquals(UpdateVerdict.OLD,compareRelease(updated,prior))
+            assertFalse(next.sameFile(prior))
+            prior=next
+        }
     }
 
     @Test fun officialReleaseAndLegacyPrivateChannel(){

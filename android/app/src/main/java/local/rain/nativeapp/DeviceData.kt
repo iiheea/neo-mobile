@@ -19,6 +19,7 @@ class DeviceData(private val a:RainActivity) {
         if(network==next) return
         if(network.revision!=next.revision || !next.canMeasure) a.probes.cancel()
         network=next;a.delays.bind(next);a.checks.sync()
+        a.updateRouteChanged()
     }
     fun running(on:Boolean) {
         if(!on) { watch?.close();watch=null;return }

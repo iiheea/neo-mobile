@@ -122,6 +122,7 @@ class LensBar(ctx: RainActivity, names: List<String>, initial: Int,
     private val cells = ctx.row()
     private val labels = ArrayList<TextView>()
     private val symbols = ArrayList<ImageView>()
+    private var updateDot:GradientDrawable?=null
     private val lens = View(ctx)
     private val liquid=if(Build.VERSION.SDK_INT>=33) runCatching {LiquidLens(this)}.getOrNull() else null
     private val margin = ctx.d(if(nav) 5 else 4)
@@ -155,6 +156,21 @@ class LensBar(ctx: RainActivity, names: List<String>, initial: Int,
             cells.put(cell,0,MATCH,1f)
         }
         select(initial,false)
+    }
+    // The badge lives on the settings icon, outside the tab measurement and hit test.
+    internal fun showUpdateDot(visible:Boolean) {
+        if(!nav || visible==(updateDot!=null))return
+        val icon=symbols.last()
+        updateDot?.let {icon.overlay.remove(it)}
+        updateDot=if(!visible)null else GradientDrawable().apply {
+            shape=GradientDrawable.OVAL
+            setColor(0xffff514d.toInt())
+            val right=icon.layoutParams.width
+            val size=context.d(7)
+            setBounds(right-size,0,right,size)
+            icon.overlay.add(this)
+        }
+        if(Build.VERSION.SDK_INT>=30)cells.getChildAt(symbols.lastIndex).stateDescription=if(visible)"有更新" else null
     }
     override fun onMeasure(w: Int,h: Int) {
         lens.layoutParams.width = ((MeasureSpec.getSize(w)-2*margin)/labels.size).coerceAtLeast(1)

@@ -5,6 +5,20 @@ import org.junit.Test
 
 class NetworkEpochTest {
     private val wifi=LinkPolicy(1,listOf("192.0.2.1"),v4=true,transport="Wi-Fi",validated=true)
+    @Test fun nodeUpdateDoesNotDependOnAndroidValidationSite() {
+        val link=wifi.copy(validated=false)
+        val weak=NetworkInfo("Wi-Fi",false,false,link.handle,link.revision)
+        assertTrue(allowsUpdate(link,weak,null,true))
+        assertTrue(allowsUpdate(link,weak,link,true))
+        assertFalse(allowsUpdate(link,weak,null,false))
+        assertFalse(allowsUpdate(link,weak.copy(blocked=true),null,true))
+        assertFalse(allowsUpdate(link,weak.copy(handle=2),null,true))
+        assertFalse(allowsUpdate(link,weak.copy(revision=link.revision+1),null,true))
+        assertFalse(allowsUpdate(link,weak,wifi.copy(handle=2),true))
+        for(bad in listOf(link.copy(blocked=true),link.copy(portal=true),link.copy(v4=false),link.copy(privateName="dns.invalid"))) {
+            assertFalse(allowsUpdate(bad,weak.copy(revision=bad.revision),null,true))
+        }
+    }
     @Test fun networkAndResolverChangesAreVersioned(){
         repeat(20) {
             val e=NetworkEpoch(wifi)

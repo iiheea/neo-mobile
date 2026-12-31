@@ -51,7 +51,11 @@ open class RainActivity : Activity() {
     internal val journal by lazy{ LogBook.get(this) }
     private val updateState=lazy { UpdateCheck(this) }
     internal val updates by updateState
-    internal fun cancelUpdate(){if(updateState.isInitialized())updates.cancel()}
+    internal fun updateBadge(visible:Boolean){nav.showUpdateDot(visible)}
+    internal fun updateRouteChanged(){
+        if(foreground && BuildConfig.RAIN_UPDATE_URL.isNotBlank())updates.routeChanged()
+    }
+    internal fun cancelUpdate(){if(updateState.isInitialized())updates.pause()}
     internal fun closeUpdate(popup:Dialog){if(updateState.isInitialized())updates.leave(popup)}
     internal val backups by lazy{BackupManager(this)}
     internal val localTasks by lazy{ LocalTasks(this) }
@@ -153,6 +157,7 @@ open class RainActivity : Activity() {
         if(storageIssue){notice("订阅读取异常，原资料已保留");return}
         val edit=storage.edit()
         if(sourcesChanged) {
+            updateRouteChanged()
             screens.fill(null)
             delays.bind(device.network,force=true)
             val array=JSONArray()
@@ -177,6 +182,7 @@ open class RainActivity : Activity() {
     override fun onResume() {
         super.onResume();foreground=true;device.running(true);networkPanel?.start();delays.visible(true)
         Tunnel.listener=listener;connectionChanged(null);syncAnimation()
+        if(updateState.isInitialized())updates.resume()
     }
     override fun onPause() {
         foreground=false;cancelUpdate();backups.cancel();content.settle();screens.fill(null);syncAnimation();networkPanel?.pause();device.running(false);checks.pause();probes.cancel();delays.visible(false);super.onPause()
@@ -193,6 +199,7 @@ open class RainActivity : Activity() {
     fun syncAnimation() { home?.running(foreground && page==0) }
     fun go(tab:Int,reset:Boolean=false) {
         dialog?.dismiss()
+        if(page!=tab && updateState.isInitialized())updates.detachRow()
         if(page==1 && tab!=1) probes.reset()
         if (page==tab && !reset) {pageList?.takeIf {it.count>0}?.smoothScrollToPositionFromTop(0,0);return}
         remember()
@@ -317,9 +324,7 @@ open class RainActivity : Activity() {
         else if(previous!=catalog.phase || Tunnel.pending!=null) connectionIssue=null
         backups.observe()
         checks.sync()
-        if(error==null && catalog.phase!=previous && catalog.phase==Phase.CONNECTED && !prefs.getBoolean("exitHint",false)){
-            if(foreground) {notice("回到桌面仍可用，划掉 Rain 会断开");prefs.edit().putBoolean("exitHint",true).apply()}
-        }
+        updateRouteChanged()
         if(catalog.phase!=previous) {
             if(page!=0) screens[0]=null
             orbit.setPhase(catalog.phase,SystemClock.elapsedRealtime())
@@ -406,6 +411,7 @@ open class RainActivity : Activity() {
             return
         }
         catalog.select(n); save();journal.basic("switch","已选择，尚未连接",node=n.id,mode=mode)
+        updateRouteChanged()
         connectionIssue=null;checks.sync();home?.updateConnection();updateNodeList?.invoke()
     }
     fun changeSource(s:Source, enabled:Boolean, remove:Boolean=false) {

@@ -356,38 +356,44 @@ fun RainActivity.checkSheet() {
 }
 
 fun RainActivity.settingsPage(): View {
-    val a=this;val box=row(true).apply{setPadding(d(pageInset),d(12),d(pageInset),d(18))}
+    val a=this
+    val compact=stackLabels && resources.configuration.screenHeightDp<640
+    val box=row(true).apply {
+        setPadding(d(pageInset),d(if(compact)4 else 12),d(pageInset),d(if(compact)6 else 18))
+    }
     fun group()=row(true).apply {
         background=glass(24)
-        box.put(this,top=if(box.childCount==0) 8 else 18)
+        box.put(this,top=if(compact){if(box.childCount==0)0 else 10}else if(box.childCount==0)8 else 18)
     }
-    fun item(parent:LinearLayout,iconId:Int,color:Int,label:String,value:String="",action:()->Unit) {
-        val line=row().apply{pad(15,9);minimumHeight=d(56)}
+    fun item(parent:LinearLayout,iconId:Int,color:Int,label:String,value:TextView?=null,action:()->Unit) {
+        val line=row().apply{pad(15,if(compact)4 else 9);minimumHeight=d(if(compact)50 else 56)}
         line.put(icon(iconId).apply{pad(5,5);background=pill(8,color,0)},d(30),d(30))
-        if(stackLabels && value.isNotEmpty()) {
+        if(stackLabels && value!=null) {
             val words=row(true)
             words.put(txt(label,16).wrapLines())
-            words.put(txt(value,14,muted).wrapLines(),top=3)
+            words.put(value,top=3)
             line.put(words,0,WRAP,1f,left=12)
         }else{
             line.put(txt(label,16).wrapLines(),0,WRAP,1f,left=12)
-            if(value.isNotEmpty())line.put(txt(value,14,muted).wrapLines(),WRAP,left=6)
+            if(value!=null)line.put(value,WRAP,left=6)
         }
         line.put(icon(R.drawable.ic_caretright,muted),d(16),d(16),left=6)
-        line.action {action()}
+        line.action {
+            action()
+            if(value!=null && dialog==null)line.post {
+                if(line.isShown)line.requestRectangleOnScreen(Rect(0,0,line.width,line.height))
+            }
+        }
         if(parent.childCount>0)parent.put(View(a).apply{setBackgroundColor(0x24ffffff)},MATCH,1,left=58)
         parent.put(line)
     }
-    val connection=group()
-    item(connection,R.drawable.ic_globehemispherewest,0xff596bc9.toInt(),"网站规则"){rulesPage()}
-    item(connection,R.drawable.ic_lightning,0xffb5702e.toInt(),"备用节点"){backupPage()}
-    // Preserve an exit for profiles restricted by an earlier preview.
-    if(AppScopes.hasSaved(this))item(connection,R.drawable.ic_gearsix,0xff208881.toInt(),"已选应用"){appScopePage()}
     val support=group()
+    // Preserve an exit for profiles restricted by an earlier preview.
+    if(AppScopes.hasSaved(this))item(support,R.drawable.ic_gearsix,0xff208881.toInt(),"已选应用"){appScopePage()}
     item(support,R.drawable.ic_waveform,0xff00a991.toInt(),"日志"){history()}
     item(support,R.drawable.ic_globe,0xff398cf8.toInt(),"本机网络状态"){networkSheet()}
     val look=group()
-    item(look,R.drawable.ic_imagesquare,0xff398cf8.toInt(),"壁纸",value=if(water)"水光" else "星湖") {
+    item(look,R.drawable.ic_imagesquare,0xff398cf8.toInt(),"壁纸",txt(if(water)"水光" else "星湖",14,muted).wrapLines()) {
         val choices=row()
         listOf("星湖","水光").forEachIndexed {i,label->
             val cell=row(true);cell.put(ImageView(a).apply{setImageResource(if(i==0)R.drawable.alpine else R.drawable.water);scaleType=ImageView.ScaleType.CENTER_CROP;background=pill(16);clipToOutline=true},MATCH,d(225))
@@ -396,6 +402,9 @@ fun RainActivity.settingsPage(): View {
         };sheet("壁纸",choices)
     }
     item(look,R.drawable.ic_info,0xff636da3.toInt(),"连接通知"){notificationPage()}
-    item(look,R.drawable.ic_arrowclockwise,0xff398cf8.toInt(),"应用更新",value=BuildConfig.VERSION_NAME){updatePage()}
+    val version=txt(BuildConfig.VERSION_NAME,14,muted).wrapLines().apply {
+        accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
+    item(look,R.drawable.ic_arrowclockwise,0xff398cf8.toInt(),"应用更新",version){updates.open(version)}
     return ScrollView(a).apply{isVerticalScrollBarEnabled=false;addView(box,MATCH,WRAP)}
 }

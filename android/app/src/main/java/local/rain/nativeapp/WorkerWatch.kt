@@ -32,6 +32,7 @@ internal class WorkerWatch(
     }
     fun requireReply(op:String) {
         if(!expired)return
+        if(op=="update")throw java.net.SocketTimeoutException()
         throw ImportFailure(when(op){
             "start"->"连接启动超时，未能确认"
             "probe"->"测速等待超时，请重试"

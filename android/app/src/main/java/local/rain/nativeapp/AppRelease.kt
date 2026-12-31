@@ -9,6 +9,41 @@ import javax.net.ssl.HttpsURLConnection
 
 internal const val MAX_APK=96L*1024*1024
 
+// Report bytes actually written, with at most one UI update per percentage.
+internal class UpdateOutput(private val sink:OutputStream,private val total:Long,private val changed:(Int)->Unit):OutputStream() {
+    init {require(total in 1..MAX_APK)}
+    private var count=0L
+    private var percent=0
+    override fun write(b:Int)=write(byteArrayOf(b.toByte()),0,1)
+    override fun write(b:ByteArray,off:Int,len:Int) {
+        require(count+len<=total)
+        sink.write(b,off,len)
+        count+=len
+        val next=(100*count/total).toInt()
+        if(next>percent) {
+            percent=next
+            changed(next)
+        }
+    }
+}
+
+// Accessed on the main thread only. A new process starts with no cached dot.
+internal class StartupUpdate {
+    var pending=true
+        private set
+    var available:AppRelease?=null
+        private set
+
+    fun finished(){pending=false}
+    fun accept(verdict:UpdateVerdict,next:AppRelease) {
+        when(verdict) {
+            UpdateVerdict.NEW -> available=next
+            UpdateVerdict.SAME -> available=null
+            else -> error("Unverified update")
+        }
+    }
+}
+
 internal fun appVersion(version:String,code:Long)="$version ($code)"
 internal fun packageSize(bytes:Long):String {
     require(bytes in 1..MAX_APK)

@@ -10,7 +10,7 @@
   <a href="android/docs/screens/home.jpg"><img src="android/docs/screens/home.jpg" alt="首页，实时网速、当前节点、分流模式和进程内存" width="24%"></a>
   <a href="android/docs/screens/nodes.jpg"><img src="android/docs/screens/nodes.jpg" alt="节点列表，搜索和收藏" width="24%"></a>
   <a href="android/docs/screens/catalog.jpg"><img src="android/docs/screens/catalog.jpg" alt="订阅管理，启用、编辑和替换" width="24%"></a>
-  <a href="android/docs/screens/prefs.jpg"><img src="android/docs/screens/prefs.jpg" alt="设置，网站规则、备用节点、日志和应用更新" width="24%"></a>
+  <a href="android/docs/screens/prefs.jpg"><img src="android/docs/screens/prefs.jpg" alt="设置，日志、本机网络状态、壁纸、连接通知和应用更新" width="24%"></a>
 </p>
 
 ## 第一次使用
@@ -21,7 +21,7 @@ Rain 需要自备订阅或节点。截图使用演示配置。地区名称取自
 2. 在「节点」选择线路。点右上角的闪电可以测速。
 3. 回到首页，选择「规则」「全局」或「直连」，点击圆形连接按钮。首次连接需允许 Android 建立 VPN。
 
-**已安装 Rain 公开版**　在「设置 → 应用更新」检查更新。同一版本号下可以直接安装更新的构建，保留订阅和收藏。
+**已安装 Rain 公开版**　从构建 49 起，Rain 每次冷启动会通过代理检查一次更新。有新版时，底部「设置」图标右上角会出现一个小红点。点「应用更新」可查看新版或手动检查。同一版本号下可以覆盖安装更新的构建，保留订阅和收藏。
 
 **从旧版迁移**　Rain 公开版可以和旧 Neo、Rain 本地试用版并存。请先保留旧应用，在公开版重新导入订阅。两个版本的数据相互独立。
 
@@ -30,10 +30,8 @@ Rain 需要自备订阅或节点。截图使用演示配置。地区名称取自
 | 想做什么 | 在哪里操作 |
 | --- | --- |
 | 换一条线路 | 在首页点当前节点。新节点通过预检后再切换，预检失败时保留原线路。 |
-| 留一条备用线路 | 在「设置 → 备用节点」指定最多两条备用，需要时手动切换。 |
-| 调整网站走向 | 在「设置 → 网站规则」查询域名，添加直连或代理例外。内置扩展支持预览和撤销。 |
 | 排查访问失败 | 在「设置 → 日志」筛选问题，按需打开站点记录，可导出 CSV 或 JSONL。 |
-| 更新 Rain | 在「设置 → 应用更新」检查 GitHub 正式版。下载安装包并验证后，由 Android 确认安装。 |
+| 更新 Rain | 点「设置 → 应用更新」，有新版时点「下载更新」。安装包验证通过后，由 Android 确认安装。 |
 
 站点记录默认关闭。日志只能反映 Rain 观察到的连接。视频首帧、跨网络切换和热点共享的表现会受设备与网络影响，热点共享尚未完成验证。详见[使用与隐私说明](android/docs/usage.md)。
 

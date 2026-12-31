@@ -61,9 +61,10 @@ internal data class SystemLink(val net:Network?,val policy:LinkPolicy) {
             return links.firstOrNull{it.net==prior} ?: links.singleOrNull() ?:
                 links.singleOrNull {it.policy.validated} ?: missing
         }
-        fun from(net:Network?,caps:NetworkCapabilities?,props:LinkProperties?,blocked:Boolean):SystemLink {
-            if(net==null || props==null || caps==null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return missing
+        fun from(net:Network?,caps:NetworkCapabilities?,props:LinkProperties?,blocked:Boolean,allowVpn:Boolean=false):SystemLink {
+            if(net==null || props==null || caps==null || (!allowVpn && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN))) return missing
             val transport=when {
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)->"VPN"
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)->"Wi-Fi"
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)->"移动网络"
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)->"以太网"
