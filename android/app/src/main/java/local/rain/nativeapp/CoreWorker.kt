@@ -61,6 +61,7 @@ internal class CoreWorker(context:Context) {
         val exe=File(app.applicationInfo.nativeLibraryDir,"libraincore.so")
         val process=ProcessBuilder(exe.absolutePath).directory(root).apply {
             environment()["RAIN_REPORT_WORKER"]="1"
+            environment()["RAIN_APK"]=app.applicationInfo.sourceDir
             environment()["HOME"]=root.absolutePath;environment()["GOMAXPROCS"]="2"
             redirectError(ProcessBuilder.Redirect.to(File("/dev/null")))
         }.start()

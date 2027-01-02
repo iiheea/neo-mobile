@@ -152,7 +152,7 @@ func main() {
 	if req.Op == "eligibility" {
 		result := make([]int, len(req.Nodes))
 		for i, h := range req.Nodes {
-			result[i] = index().eligibility(h)
+			result[i] = index().preview(h)
 		}
 		json.NewEncoder(os.Stdout).Encode(result)
 		return

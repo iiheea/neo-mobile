@@ -52,7 +52,7 @@ private fun RainActivity.reviewRuleFile(state:RuleState,uri:Uri?) {
     localTasks.run({
         val stream=if(uri==null)assets.open("local.rainrules") else requireNotNull(contentResolver.openInputStream(uri))
         val pack=RulePack.decode(stream.use{it.limited(262800)}.toString(Charsets.UTF_8))
-        check(localTasks.eligible(pack.hosts).all{it==0})
+        check(compatibleNodePack(localTasks.eligible(pack.hosts)))
         pack
     }){result->
         val pack=result.getOrElse{
@@ -106,7 +106,7 @@ private fun RainActivity.confirmPack(state:RuleState,pack:RulePack,back:Boolean)
     box.put(primary("确认使用"){
         if(Tunnel.phase==Catalog.Phase.WAIT){notice("正在连接，请稍后重试");return@primary}
         localTasks.run({
-            if(pack.hosts.isNotEmpty())check(localTasks.eligible(pack.hosts).all{it==0})
+            if(pack.hosts.isNotEmpty())check(compatibleNodePack(localTasks.eligible(pack.hosts)))
             val next=state.applyPack(pack,System.currentTimeMillis(),back)
             RuleFiles.open(this).save(state,next)
             next

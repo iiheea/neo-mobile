@@ -67,6 +67,7 @@ internal fun routeReason(why:String)=when(why){
     "ip"->"仅 IP"
     "mainland"->"国内规则"
     "protected"->"节点规则"
+    "tls"->"TLS 域名规则"
     "lan"->"局域网"
     "classified"->"双栈地址判断"
     "retry4"->"同站新连接优先 IPv4"

@@ -23,10 +23,12 @@ android {
         minSdk 26
         targetSdk 35
         buildConfigField 'String', 'RAIN_UPDATE_URL', '""'
-        versionCode 49
+        versionCode 57
         versionName '0.1.0'
     }
     buildFeatures { buildConfig = true }
+    // Rain already compresses each block separately for random reads.
+    androidResources { noCompress += ['rainweb'] }
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true

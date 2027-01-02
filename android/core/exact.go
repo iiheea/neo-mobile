@@ -11,6 +11,9 @@ type exactRules struct {
 	version  int64
 	pack     map[string]bool
 	personal map[string]string
+	// Old saves may contain exceptions for newly protected names. They
+	// are never consulted by choose, even across live edits.
+	inactive map[string]string
 }
 
 var frozen = func() map[string]bool {
@@ -64,13 +67,27 @@ func (t *routeIndex) eligibility(h string) int {
 	}
 	return 0
 }
+
+// The UI needs both the default path and whether it can be changed.
+// A web origin uses the node by default but remains customizable.
+const listedNode = 5
+
+func (t *routeIndex) preview(h string) int {
+	code := t.eligibility(h)
+	if code == 0 && listedWebsite(h) {
+		return listedNode
+	}
+	return code
+}
+
 func (p *routingPolicy) loadRules(req request, live bool) bool {
 	if len(req.Pack) > 512 || len(req.Personal) > 128 || req.RuleVersion < 0 || (req.RuleVersion == 0) != (len(req.Pack) == 0) {
 		return false
 	}
 	r := &exactRules{version: req.RuleVersion, pack: make(map[string]bool), personal: make(map[string]string)}
+	var prev *exactRules
 	if live {
-		prev := p.extra.Load()
+		prev = p.extra.Load()
 		if prev == nil || len(req.Pack) != 0 {
 			return false
 		}
@@ -78,13 +95,33 @@ func (p *routingPolicy) loadRules(req request, live bool) bool {
 		r.pack = prev.pack
 	}
 	for _, h := range req.Pack {
-		if p.table.eligibility(h) != 0 || r.pack[h] {
+		// A signed extension from a previous release may now be built in.
+		// Redundant node entries are safe. Never accept a direct/LAN conflict.
+		kind := p.table.eligibility(h)
+		if (kind != 0 && kind != int(remote)) || r.pack[h] {
 			return false
 		}
 		r.pack[h] = true
 	}
 	for h, v := range req.Personal {
-		if p.table.eligibility(h) != 0 || r.pack[h] || (v != "node" && v != "direct") {
+		if r.pack[h] || (v != "node" && v != "direct") {
+			return false
+		}
+		kind := p.table.eligibility(h)
+		if kind == int(remote) || kind == int(mainland) {
+			// Live edits resubmit the entire saved map. An unchanged, inactive
+			// preference must not block editing an unrelated site. Reject
+			// adding it back or changing its value while protected.
+			if live && prev.inactive[h] != v {
+				return false
+			}
+			if r.inactive == nil {
+				r.inactive = make(map[string]string)
+			}
+			r.inactive[h] = v
+			continue
+		}
+		if kind != 0 {
 			return false
 		}
 		r.personal[h] = v

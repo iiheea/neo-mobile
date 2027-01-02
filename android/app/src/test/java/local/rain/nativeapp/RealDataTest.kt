@@ -136,7 +136,7 @@ class RealDataTest {
         val restored=Catalog(mutableListOf(src.copy(feed=Feed.unpack(src.feed!!.pack()))))
         assertEquals(c.filtered().map{it.id},restored.filtered().map{it.id})
         c.importFeed("b",parseFeed(two.toByteArray()),true,src)
-        assertTrue(c.stars.isEmpty());assertEquals("West",c.current?.name)
+        assertTrue(c.stars.isEmpty());assertEquals("节点 01",c.current?.name);assertEquals("West",c.current?.sourceLabel)
         c.change(src,false);assertNull(c.current)
     }
     @Test fun invalidInput() {

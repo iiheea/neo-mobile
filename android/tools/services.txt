@@ -1,0 +1,442 @@
+# One directive per line. "tls" adds a node suffix and allows recovering
+# a destination from a clear TLS server name on a cached public IP.
+# "tls-full" is exact only. Do not widen shared hosting or a whole TLD.
+
+# Android, Google Play, OAuth, Workspace, FCM and Google Pay.
+tls google.com google.cn google.com.cn googleapis.com googleapis.cn googleapis-cn.com googleapps-cn.com googleusercontent.com
+tls gstatic.com gstatic.cn gstatic-cn.com ggpht.com ggpht.cn gvt1.com gvt2.com gvt3.com gvt1-cn.com gvt2-cn.com
+tls googleplay.com googlevideo.com youtube.com youtube-nocookie.com youtu.be ytimg.com gmail.com googlemail.com
+tls googleadservices.com google-analytics.com googletagmanager.com google.dev google.ai deepmind.google labs.google
+tls android.com firebaseapp.com app-measurement.com pki.goog googlezip.net
+tls-full chromiumdash.appspot.com
+node firebaseio.com
+node googlecnapps.cn gkecnapps.cn gstaticcnapps.cn g.cn googleflights-cn.net googlepayments.com googlepay.com androidpay.com
+
+# Identity, reCAPTCHA/Turnstile and shared browser hand-offs.
+tls recaptcha.net recaptcha-cn.net hcaptcha.com arkoselabs.com funcaptcha.com challenges.cloudflare.com captcha-delivery.com
+tls workos.com workoscdn.com workos.imgix.net authkit.app auth0.com auth0cdn.net okta.com oktacdn.com okta-emea.com
+tls clerk.com clerk.dev clerk.accounts.dev stytch.com descope.com duosecurity.com onelogin.com pingidentity.com
+tls microsoftonline.com microsoftonline-p.net microsoftonline-p.com msftauth.net msftauthimages.net msauth.net msauthimages.net msftidentity.com
+tls login.microsoft.com login.live.com login.windows.net account.live.com account.microsoft.com passport.net b2clogin.com
+tls appleid.apple.com idmsa.apple.com account.apple.com appleid.cdn-apple.com
+tls github.com githubassets.com gitlab.com
+tls-full oauth.live.com graph.microsoft.com outlook.office.com api.onedrive.com
+tls-full avatars.githubusercontent.com raw.githubusercontent.com objects.githubusercontent.com
+tls-full copilot-proxy.githubusercontent.com release-assets.githubusercontent.com
+node githubusercontent.com
+node authsignal.com passwordless.dev duo.com onmicrosoft.com phonefactor.net login.gov id.me accountkit.com authkit.com
+node dropboxcaptcha.net dropboxchallenge.com dropboxpreviews.com ct.sendgrid.net
+tls-full humb.apple.com js.intercomcdn.com o207216.ingest.sentry.io o33249.ingest.sentry.io
+tls-full o207216.ingest.us.sentry.io o33249.ingest.us.sentry.io rum.browser-intake-datadoghq.com
+tls-full static.cloudflareinsights.com api.friendlycaptcha.com
+
+# AI chat, creative services, coding assistants and realtime connections.
+tls openai.com chatgpt.com openai.org oaistatic.com oaiusercontent.com oaistatsig.com openaimerge.com chat.com sora.com
+tls chatgpt.livekit.cloud host.livekit.cloud turn.livekit.cloud
+tls-full openaiassets.blob.core.windows.net openaicomproductionae4b.blob.core.windows.net
+tls-full openaicom.imgix.net openaiapi-site.azureedge.net production-openaicom-storage.azureedge.net
+tls-full code.visualstudio.com
+tls claudemcpclient.com claude.new claudepages.dev claude.site
+tls anthropic.com anthropic.team claude.ai claude.app claude.com claude.dev claudeusercontent.com claudecdn.com claudemcpcontent.com
+tls perplexity.ai perplexity.com pplx.ai x.ai grok.com grokusercontent.com mistral.ai poe.com meta.ai copilot.microsoft.com
+tls githubcopilot.com cursor.sh cursor.com cursorapi.com cursor-cdn.com codeium.com windsurf.com openrouter.ai huggingface.co
+node huggingface.space searchgpt.com
+node langchain.com langsmith.com pinecone.io blackbox.ai
+node vercel.com replit.app stackblitz.com
+node sourcegraph.com codecov.io sentry.io visualstudio.com
+tls-full vscode.dev
+
+# Payment scripts, hosted checkout, issuer authentication and in-app billing.
+tls stripe.com stripecdn.com stripe.network link.com paypal.com paypalobjects.com paypal.me
+tls braintreegateway.com braintreepayments.com braintree-api.com venmo.com
+tls adyen.com adyenpayments.com adyencheckout.com checkout.com checkoutcdn.com paddle.com paddle.net paddle.io
+tls lemonsqueezy.com revenuecat.com apple-pay-gateway.apple.com
+tls-full api-production.8-lives-cat.io api.rc-backup.com
+full a.revenue.cat
+tls cardinalcommerce.com arcot.com securecode.com 3dsecure.io visa.com mastercard.com
+tls klarna.com klarnacdn.net klarna.net affirm.com afterpay.com clearpay.co.uk shop.app shopify.com
+node stripe.global stripe.dev square.site square.com cash.app paystack.co paystack.com
+node sellix.io payproglobal.com
+node paysafe.com authorize.net cybersource.com worldpay.com digitalriver.com
+node bluepay.com 2checkout.com avangate.com
+node onfido.com onfido.app sumsub.com withpersona.com forter.com riskified.com sentry-cdn.com
+node paypay.ne.jp chase.com bmo.com dbs.com.sg singpass.gov.sg octopus.com.hk easycard.com.tw
+
+# International tools, media, social networks and communications.
+tls telegram.org t.me whatsapp.com whatsapp.net signal.org facebook.com fbcdn.net instagram.com cdninstagram.com
+tls discord.com discord.gg discordapp.com discordapp.net x.com twitter.com twimg.com reddit.com redditmedia.com
+tls netflix.com twitch.tv spotify.com slack.com zoom.us zoom.com notion.so
+node talkatone.com metered.live
+node vertexsmb.com zoomapp.cloud zoomstatus.com microsoftusercontent.com acompli.net assets-yammer.com azure-apim.net azurerms.com
+node cortana.ai lync.com outlookmobile.com powerapps.com yammerusercontent.com sway-extensions.com getmicrosoftkey.com
+node linear.app airtable.com miro.com asana.com circleci.com diagrams.net cal.com draw.io obsidian.md gitkraken.com
+node todoist.com codesandbox.io mural.co readthedocs.io figma.com postman.com supabase.co
+node fastmail.com fastmailusercontent.com protonmail.com mail.proton.me tutanota.com tutamail.com hey.com
+node dailymotion.com patreon.com patreonusercontent.com
+node bilibili.tv biliintl.com capcut.com capcutapi.com capcutstatic.com byteoversea.com byteoversea.net
+node canva.com unsplash.com pexels.com behance.net dribbble.com etsy.com ebay.com
+
+# Regional public services, transport, travel, shopping and delivery.
+node trip.com tripcdn.com agoda.com klook.com skyscanner.com cathaypacific.com grab.com gojek.com
+node lazada.sg airasia.com aliexpress.com temu.com shein.com gov.mo www.gov.mo
+node jreast.co.jp tokyometro.jp jal.co.jp ana.co.jp kuronekoyamato.co.jp japanpost.jp eki-net.com
+node changiairport.com jewelchangiairport.com mtr.com.hk gov.hk hongkongairport.com taoyuan-airport.com.tw taoyuan-airport.com
+node railway.gov.tw thsrc.com.tw bahn.de static-bahn.de oebb.at tfl.gov.uk europa.eu post.at usps.com ups.com
+
+# Domestic sites missing in the base tables. Never make a parent CDN direct.
+full-cn www.ruanyifeng.com www.yinwang.org www.williamlong.info
+full-cn kunlun.com www.kunlun.com wanzhi.com www.wanzhi.com
+
+# International AI endpoints with a domestic parent. The generic Chinese
+# cloud services, mainland workspaces and Chinese endpoints remain direct.
+tls-full dashscope-intl.aliyuncs.com dashscope-us.aliyuncs.com coding-intl.dashscope.aliyuncs.com cn-hongkong.dashscope.aliyuncs.com
+tls ap-southeast-1.maas.aliyuncs.com ap-northeast-1.maas.aliyuncs.com eu-central-1.maas.aliyuncs.com us-east-1.maas.aliyuncs.com cn-hongkong.maas.aliyuncs.com
+tls-full token-plan.maas.qwencloudapi.com tokenhub-intl.tencentcloudmaas.com tokenhub-us.tencentcloudmaas.com
+tls-full token-plan-ams.xiaomimimo.com token-plan-sgp.xiaomimimo.com ark.ap-southeast.bytepluses.com
+tls-full api.z.ai chat.z.ai docs.z.ai
+tls qwen.ai qwenlm.ai moonshot.ai kimi.ai minimax.io siliconflow.com stepfun.ai
+full-cn api.qnaigc.com coding-plan-endpoint.kuaecloud.net maas-api.ebcloud.com docs.ebtech.com
+full-cn api.ant-ling.com developer.ant-ling.com www.ant-ling.com
+full-cn chat.d.run www.d.run console.d.run sh-02.d.run docs.d.run d.run
+
+# Model serving, search, function calls and file paths. A provider entry
+# from models.dev alone never enables TLS destination recovery.
+tls hf.co huggingface.net groq.com cohere.com cohere.ai together.xyz together.ai deepinfra.com
+tls cerebras.ai fireworks.ai replicate.com replicate.delivery fal.ai fal.run stability.ai
+tls sambanova.ai novita.ai baseten.co inference.net modal.com aimlapi.com anyscale.com
+tls phind.com you.com perplexitycdn.com abacus.ai deepmind.com
+tls ollama.com ollama.ai lmstudio.ai
+tls-full integrate.api.nvidia.com build.nvidia.com inference.us-west.modal.direct
+tls-full gateway.ai.cloudflare.com models.github.ai models.inference.ai.azure.com
+tls-full chatgpt-async-webps-prod-eastus-1.webpubsub.azure.com chatgpt-async-webps-prod-eastus-18.webpubsub.azure.com
+tls-full api.intercom.io api-iam.intercom.io widget.intercom.io static.intercomassets.com
+node tensor.art stablecog.com
+node flowiseai.com langfuse.com
+node runpod.net lambdalabs.com paperspace.com coreweave.com
+node databricks.com snowflake.com
+node trychroma.com qdrant.tech lancedb.com
+node tavily.com kagi.com
+node openwebui.com
+node taskade.com zapier.com make.com
+node t3.chat
+node ai21.com
+
+# Assistants in editors, agent sandboxes, source trees and package downloads.
+tls opencode.ai cline.bot kilo.ai kilocode.ai tabnine.com augmentcode.com
+tls devin.ai replit.com bolt.new lovable.dev v0.dev
+node replit.dev replitusercontent.com notion.site
+tls warp.dev codeiumdata.com continue.dev zed.dev jetbrains.ai
+tls-full default.exp-tas.com copilot-telemetry.githubusercontent.com origin-tracker.githubusercontent.com
+tls-full marketplace.visualstudio.com vscode.download.prss.microsoft.com update.code.visualstudio.com
+tls-full github-releases.githubusercontent.com user-images.githubusercontent.com
+tls-full media.githubusercontent.com private-user-images.githubusercontent.com github-cloud.s3.amazonaws.com
+tls-full github-production-release-asset-2e65be.s3.amazonaws.com registry.npmjs.org files.pythonhosted.org pypi.org
+tls-full api.anaconda.org repo.anaconda.com registry-1.docker.io auth.docker.io production.cloudflare.docker.com
+node sourcetreeapp.com gitea.com
+node conda-forge.org
+node maven.org gradle.org gradle.com
+node gradio.live
+node aider.chat cursor.directory
+node supabase.com railway.com render.com
+node readme.com
+
+# Creative AI, writing, research, translation, speech and conferencing.
+tls midjourney.com runway.com runwayml.com leonardo.ai ideogram.ai pika.art elevenlabs.io
+tls suno.com suno.ai udio.com luma.ai lumalabs.ai blackforestlabs.ai bfl.ai
+tls character.ai characterai.io c.ai notion.com grammarly.com deepl.com
+tls assemblyai.com deepgram.com heygen.com vapi.ai elevenlabs.com descript.com
+tls-full adobeid-na1.services.adobe.com ims-na1.adobelogin.com firefly.adobe.com
+node ltx.studio
+node photoroom.com pixlr.com picsart.com promeai.pro freepik.com
+node cutout.pro upscale.media playgroundai.com
+node opus.pro kapwing.com canva.me
+node musicfy.lol
+node fathom.video grain.com
+node speechify.com rev.com
+node quillbot.com wordtune.com writesonic.com sudowrite.com
+node chatpdf.com scispace.com elicit.com
+node paperswithcode.com
+node crossref.org orcid.org unpaywall.org
+node coursera-assets.org
+node quizlet.com moodle.org canvaslms.com instructure.com
+node reverso.net prowritingaid.com
+
+# Federated logins, mail hand-offs and verification widgets.
+tls login.yahoo.com id.atlassian.com
+tls signin.aws.amazon.com
+tls-full account.activedirectory.windowsazure.com login.microsoftonline.us
+tls-full gsa.apple.com
+tls-full api.figma.com accounts.adobe.com secure.adobelogin.com auth.services.adobe.com
+tls-full verify.twilio.com api.twilio.com api2.branch.io
+node auth0app.com okta-gov.com
+node sendgrid.com
+node adobe.net
+node loom.com milanote.com drawio.com
+node calendly.com clickup.com monday.com smartsheet.com basecamp.com hubspot.com
+node zapierusercontent.com zenhub.com docusign.com docusign.net box.com boxcdn.net boxcloud.com
+node wetransfer.com sync.com
+
+# Hosted checkout, billing components, separate API and wallet hosts.
+tls chargebee.com fastspring.com onfastspring.com recurly.com gumroad.com squareup.com squarecdn.com
+tls payoneer.com wise.com revolut.com airwallex.com mollie.com razorpay.com checkoutpage.co
+tls-full api.emms.bbpos.com stripe-point-of-sale-us-west-2.s3.us-west-2.amazonaws.com
+tls-full apple-pay-gateway-cert.apple.com apple-pay-gateway-nc-pod1.apple.com apple-pay-gateway-nc-pod2.apple.com
+node bluesnap.com dlocal.com rapyd.net xendit.co paymongo.com
+node cashfree.com payssion.com paysafecard.com skrill.com neteller.com trustly.com
+node worldline.com globalpayments.com globalpay.com
+node plaid.com mx.com veriff.com jumio.com idenfy.com signicat.com
+node shopifycdn.net
+node gumroadusercontent.com whop.com ko-fi.com
+
+# App dependencies, publications, entertainment, travel and regional services.
+tls tiktok.com tiktokcdn.com tiktokv.com tiktokcdn-us.com tiktokcdn-eu.com muscdn.com
+tls telegram.me telegram.dog telegra.ph threads.net threads.com
+tls linkedin.com licdn.com pinimg.com pinterest.com snapchat.com snap.com sc-cdn.net
+tls redd.it redditstatic.com redditspace.com bsky.app bsky.social line.me line-scdn.net
+tls nflxvideo.net nflximg.net nflximg.com nflxso.net nflxext.com spotifycdn.com scdn.co
+tls ttvnw.net jtvnw.net twitchcdn.net vimeo.com vimeocdn.com soundcloud.com sndcdn.com
+tls disneyplus.com bamgrid.com hbomax.com max.com crunchyroll.com
+node substack.com
+node zoomcdn.net
+node pandora.com
+node ringcentral.com
+node france24.com time.com gutenberg.org
+node iherb.com wayfair.com macys.com
+node etsyassets.com mercari.com mercdn.net kakaku.com
+node tokopedia.com bukalapak.com
+node shoplineapp.com shopline.com carousell.com
+node priceline.com expedia.com expediagroup.com hotels.com trivago.com
+node hostelworld.com tripadvisor.com
+node getyourguide.com viator.com kkday.com traveloka.com skyscanner.net kayak.com
+node lyft.com cabify.com
+node deliveroo.com doordash.com foodpanda.com grubhub.com instacart.com wolt.com
+node flightaware.com flightradar24.com united.com delta.com aa.com britishairways.com aircanada.com
+node singaporeair.com emirates.com qatarairways.com airfrance.com klm.com lufthansa.com ryanair.com
+node zipair.net evaair.com china-airlines.com koreanair.com flyasiana.com
+node amtrak.com raileurope.com eurail.com thetrainline.com sncf-connect.com trenitalia.com
+node flixbus.com
+node hkexpress.com hkticketing.com kmb.hk citybus.com.hk flyscoot.com
+node dhl.com fedex.com tnt.com royalmail.com parcelforce.com
+node aftership.com
+
+# Additional tools, business applications, shared assets and AI video.
+tls vidu.com vidu.studio kling.ai coze.com base44.com glean.com factory.ai factory.com
+node lmsys.org replika.com rytr.me gauthmath.com photomath.com photomath.net
+node chaiapp.com chai-research.com talkie-ai.com janitorai.com playground.com
+node hyperbolic.xyz aleph-alpha.com kyutai.org octoai.cloud supermaven.com
+node aisera.com ashbyhq.com avoma.com clay.com drift.com freshworks.com hex.tech lever.co
+node moveworks.com salesloft.com scale.com servicenow.com tableau.com thoughtspot.com workday.com writer.com
+node arize.com codesignal.com coder.com codegpt.co copyleaks.com datacamp.com deepai.org deepnote.com
+node typeform.com jotform.com formstack.com surveymonkey.com attio.com
+node motion.com getresponse.com helpscout.com
+node luma.com
+node clickhouse.com redis.com neon.tech planetscale.com
+node aistudios.com akool.com airbrush.com coverr.co 123rf.com
+node pixabay.com shutterstock.com iconfinder.com
+node dafont.com thenounproject.com
+node photopea.com sketch.com godotengine.org
+node leetcode.com geeksforgeeks.org
+node linode.com ovhcloud.com scaleway.com infomaniak.com
+node codeproject.com elastic.co
+node brevo.com sendinblue.com algolia.com
+node superhuman.com sparkmailapp.com zohomail.com pandadoc.com
+node languagereactor.com transifex.com
+node freeconvert.com zamzar.com smallpdf.com ilovepdf.com
+node xodo.com pdffiller.com dochub.com docsifyjs.net
+node mediafire.com box.net pcloud.com pcloud.link
+
+# High-use sites that also appear in the China usage sample. Include
+# reviewed services explicitly instead of assuming every .com is remote.
+node clever.com classlink.com wayground.com wordwall.net starfall.com blooket.com ixl.com
+node turnitin.com scribd.com coursehero.com studocu.com brainly.com quizizz.com
+node merriam-webster.com dictionary.com wordreference.com thesaurus.com
+node edutopia.org worldatlas.com
+node britannica.com mathworks.com mathway.com desmos.com calculator.net
+node ancestry.com lichess.org poki.com crazygames.com
+node indeed.com monster.com fiverr.com upwork.com glassdoor.com freelancer.com naukri.com
+node eventbrite.com ticketmaster.com stubhub.com ticketek.com ticketleap.com
+node lonelyplanet.com alltrails.com strava.com tripit.com
+node hilton.com marriott.com hyatt.com ihg.com bestwestern.com accor.com
+node opentable.com yelp.com jalan.net tabelog.com makemytrip.com
+node cookpad.com allrecipes.com bbcgoodfood.com delish.com tasteofhome.com
+node gsmarena.com tomshardware.com
+node pcmag.com
+node notebookcheck.net
+node letterboxd.com rottentomatoes.com justwatch.com
+node genius.com discogs.com ultimate-guitar.com songkick.com
+node note.com syosetu.org
+node dcinside.com fmkorea.com ruliweb.com namu.wiki theqoo.net netkeiba.com piccoma.com
+node as.com elpais.com people.com ndtv.com clarin.com infobae.com vnexpress.net
+node indianexpress.com indiatimes.com hindustantimes.com jagran.com
+node politico.com bfmtv.com skynews.com
+node premierleague.com flashscore.com sofascore.com livescore.com goal.com
+node cricbuzz.com espncricinfo.com fifa.com uefa.com olympics.com nba.com nhl.com
+node nfl.com mlb.com marca.com mundodeportivo.com
+node speedtest.net speedtestcustom.com ookla.com opensignal.com
+node windfinder.com wunderground.com
+full www.weather.com
+node ecosia.org zillow.com trulia.com
+node flipkart.com myntra.com asos.com cdiscount.com bol.com cardmarket.com zappos.com
+node marksandspencer.com zalando.com trendyol.com newegg.com staples.com
+node samsclub.com jcpenney.com lowes.com kohls.com
+node zara.com uniqlo.com sephora.com boots.com
+node lego.com fisher-price.com mattel.com cardekho.com indiamart.com
+node gcash.com fidelity.com bankofamerica.com wellsfargo.com capitalone.com
+node americanexpress.com citi.com nerdwallet.com monzo.com starlingbank.com
+node discover.com sofi.com moneycontrol.com westernunion.com
+node t-mobile.com xfinity.com
+node airalo.com esimdb.com ubigi.com holafly.com mobimatter.com
+node remitly.com limebike.com moovitapp.com omio.com
+node usvisa-info.com ustraveldocs.com vfsglobal.com
+
+# Exact API hosts on shared platforms stay separate from unrelated tenants.
+tls-full auth.docker.com desktop.docker.com registry.yarnpkg.com
+tls-full antigravity.google notebooklm.google opal.google ai.google
+tls-full copilot.cloud.microsoft microsoft365.com www.office.com teams.microsoft.com
+tls-full login.aws.amazon.com account.jetbrains.com
+
+# First-party network requirements. Keep exact tenants on shared services.
+tls-full production-copilot-host-centralus.webpubsub.azure.com production-copilot-host-centralus-02.webpubsub.azure.com
+tls-full production-copilot-host-eastasia.webpubsub.azure.com production-copilot-host-austriaeast.webpubsub.azure.com
+tls-full production-copilot-host-westus.webpubsub.azure.com production-copilot-host-westus3.webpubsub.azure.com
+tls-full production-copilot-host.webpubsub.azure.com ai.azure.com api.catalog.azureml.ms
+tls-full accounts.spacexsi.com anysphere-binaries.s3.us-east-1.amazonaws.com
+tls-full agent-stores.s3.us-east-1.amazonaws.com agent-stores.s3.amazonaws.com cursor.blob.core.windows.net
+tls-full tokenhub-intl.tencentmaas.com tokenhub.intl.tencentcloudapi.com tokenhub.ap-hongkong.tencentcloudapi.com tokenhub.ap-singapore.tencentcloudapi.com
+tls-full cdn.tailwindcss.com cdn.plot.ly cdnjs.cloudflare.com cdn.jsdelivr.net code.jquery.com unpkg.com
+tls-full huggingface.com
+tls cursorvm.com
+full formulae.brew.sh ghcr.io registry.hub.docker.com mcr.microsoft.com public.ecr.aws quay.io github-cloud.githubusercontent.com
+full http-intake.logs.us5.datadoghq.com browser-intake-us5-datadoghq.com
+
+# Cloud workflows, GPU tools, publications and design software.
+tls comfy.org civitai.com n8n.io n8n.cloud dify.ai manus.im manus.ai
+tls-full www.runcomfy.com docs.runcomfy.com api.runcomfy.net model-api.runcomfy.net trainer-api.runcomfy.net
+node algolia.net manus.space manuscdn.com modelcontextprotocol.io
+node openinterpreter.com roboflow.com mlflow.org mathpix.com modelslab.com
+node openalex.org aclanthology.org connectedpapers.com towardsdatascience.com
+node nebius.com openart.ai pipedream.com promptlayer.com agno.com gumloop.com
+node browserbase.com apify.com activepieces.com letta.com codegpt.ai
+node ideascale.com linearb.io langflow.org mintlify.com openhands.dev
+node jasper.ai textcortex.com anyword.com
+node chatbase.co botpress.com manychat.com tidio.com intercom.com
+node pixai.art lexica.art nightcafe.studio nijijourney.com
+node promptbase.com prompthero.com craiyon.com d-id.com deepmotion.com
+node stableaudio.com mubert.com fadr.com audimee.com ttsmp3.com
+node voicemod.net happyscribe.com transkriptor.com elsaspeak.com
+node slidesgpt.com slidespeak.co pitch.com prezi.com spline.design decktopus.com
+node gptzero.me hemingwayapp.com typingmind.com zerogpt.com
+node speak.com learnprompting.org gradescope.com studyfetch.com quill.org
+node slidesgo.com scribbr.com jobscan.co kickresume.com resumeworded.com
+node study.com coursera.org databricksusercontent.com opencv.org
+node obsproject.com topazlabs.com figma.site
+node airbyte.com appsmith.com appcues.com apilayer.com
+node askyourpdf.com 99designs.com 500px.com deepdreamgenerator.com
+node acuityscheduling.com developers.amadeus.com abbyy.com
+node acrolinx.com amplitude.com agentql.com airops.com anylogic.com
+node animationmentor.com animationcareerreview.com anaconda.org
+node getdbt.com comet.com meilisearch.com observablehq.com plotly.com
+node iconscout.com topai.tools semrush.com uipath.com ahrefs.com
+node askcodi.com answerthepublic.com
+node openlibrary.org editorialmanager.com manuscriptcentral.com
+node usvisascheduling.com liquipedia.net wowhead.com warcraftlogs.com hltv.org
+node giga.chat tokenator.top
+
+# Account entry, API and billing must agree. For Z.ai the apex is
+# the subscription host. Do not override the whole parent zone.
+tls-full z.ai api-singapore.klingai.com ark.eu-west.bytepluses.com
+tls-full ai.byteplus.com docs.byteplus.com asset.ark-doc-resources.com
+tls wan.video hailuoai.video
+tls-full dreamina.capcut.com
+tls krea.ai genspark.ai pixverse.ai higgsfield.ai lovart.ai recraft.ai
+tls gamma.app v0.app arena.ai lmarena.ai
+
+# IDE or browser sign-in, remote sessions, downloads and connectors.
+tls openclaw.ai clawhub.ai kiro.dev qoder.com trae.ai
+tls-full api1.qoder.sh api2.qoder.sh api3.qoder.sh
+tls-full q.us-east-1.amazonaws.com q.eu-central-1.amazonaws.com
+tls-full cognito-identity.us-east-1.amazonaws.com cognito-idp.us-east-1.amazonaws.com
+tls-full portal.sso.us-east-1.amazonaws.com portal.sso.eu-central-1.amazonaws.com
+tls-full oidc.us-east-1.amazonaws.com oidc.eu-central-1.amazonaws.com
+tls-full assets.sso-portal.us-east-1.amazonaws.com assets.sso-portal.eu-central-1.amazonaws.com
+tls captcha.awswaf.com token.awswaf.com
+tls-full open-vsx.org openvsx.eclipsecontent.org registry.modelcontextprotocol.io
+tls-full m365.cloud.microsoft sydney.bing.com meta-agents-apps.workers.dev
+tls metaaiusercontent.com
+tls-full mcp.linear.app mcp.figma.com
+
+# Embedded billing, coding assistant downloads and workspace context.
+tls polar.sh dodopayments.com
+tls-full codewhisperer.us-east-1.amazonaws.com desktop-release.codewhisperer.us-east-1.amazonaws.com
+tls-full aws-toolkit-language-servers.amazonaws.com aws-language-servers.us-east-1.amazonaws.com
+tls-full specs.q.us-east-1.amazonaws.com q-developer-integration.us-east-1.api.aws
+
+# Creation, IDE workspaces and streamed chat on dedicated service hosts.
+tls fal.media
+tls-full api.app.prod.grazie.aws.intellij.net www.jetbrains.com auth.grazie.ai
+tls-full cr.m365copilotapp.svc.cloud.microsoft substrate.svc.cloud.microsoft substrate.office.com
+tls-full connectivity.m365.cloud.microsoft edgeservices.bing.com
+tls-full firefly.adobe.io sensei.adobe.io senseicore.adobe.io firefly-clio-imaging.adobe.io
+tls-full pre-signed-firefly-prod.s3-accelerate.amazonaws.com
+tls-full login.docker.com hub.docker.com production.cloudfront.docker.com api.docker.com
+tls-full api.offload.docker.com api.sandboxes-cloud.docker.com ai-backend-service.docker.com
+tls-full api.dso.docker.com registry.scout.docker.com dhi.io
+tls-full services.gradle.org plugins.gradle.org plugins-artifacts.gradle.org repo.maven.apache.org
+tls-full firefly-ae.adobe.io sensei-va6.adobe.io firefly-ps.adobe.io firefly-ai.adobe.io firefly-acs.adobe.io
+tls-full firefly-md.adobe.io clio-assets.adobe.com firefly-cliov2.adobe.com firefly-st.adobe.io firefly-api.adobe.io pre-signed-firefly-prod.s3.amazonaws.com
+
+# International workspaces and regional APIs. Never infer a region from
+# the provider alone. Keep unreviewed children on their original path.
+full-cn cn-beijing.maas.qwencloudapi.com
+tls-full qwencloud.com www.qwencloud.com docs.qwencloud.com home.qwencloud.com
+tls-full maas.qwencloudapi.com ap-southeast-1.maas.qwencloudapi.com
+tls-full ap-northeast-1.maas.qwencloudapi.com eu-central-1.maas.qwencloudapi.com
+tls-full us-east-1.maas.qwencloudapi.com cn-hongkong.maas.qwencloudapi.com
+tls-full codebuddy.ai www.codebuddy.ai modelscope.ai www.modelscope.ai
+tls-full app.klingai.com lab.klingai.com
+
+# Coding assistants, browser sign-in, streaming and model evaluation.
+tls-full ampcode.com auth.ampcode.com static.ampcode.com tunnel.ampcode.com
+tls-full greptile.com www.greptile.com app.greptile.com api.greptile.com
+tls-full codegen.com api.codegen.com docs.codegen.com
+tls-full clarifai.com www.clarifai.com docs.clarifai.com api.clarifai.com
+tls-full www.edgeimpulse.com docs.edgeimpulse.com smartphone.edgeimpulse.com
+tls-full edgeimpulse.com studio.edgeimpulse.com ingestion.edgeimpulse.com remote-mgmt.edgeimpulse.com
+tls-full scenario.com www.scenario.com app.scenario.com api.cloud.scenario.com docs.scenario.com
+tls-full www.hedra.com hedra.com
+tls-full clipchamp.com app.clipchamp.com
+tls-full lambda.ai lambda.com docs.lambda.ai docs.lambda.com
+tls-full playground.allenai.org asta.allen.ai
+tls-full ai.studio stitch.withgoogle.com
+
+# Descript recording, media, uploads, collaboration and delivery.
+# These buckets and distributions are exact, never whole cloud platforms.
+tls descriptusercontent.com
+tls-full descript-assets.s3.amazonaws.com descript-assets.s3.us-west-2.amazonaws.com descript-assets.s3-accelerate.amazonaws.com
+tls-full descript-global-assets.s3.amazonaws.com descript-global-assets.s3.us-west-2.amazonaws.com descript-global-assets.s3-accelerate.amazonaws.com
+tls-full descript-recordings.s3.amazonaws.com descript-recordings.s3.us-west-2.amazonaws.com descript-recordings.s3-accelerate.amazonaws.com
+tls-full descript-voices.s3.amazonaws.com descript-voices.s3.us-west-2.amazonaws.com descript-voices.s3-accelerate.amazonaws.com
+tls-full descript-publish.s3.amazonaws.com descript-publish.s3.us-west-2.amazonaws.com descript-publish.s3-accelerate.amazonaws.com
+tls-full descript-teams.s3.amazonaws.com descript-teams.s3.us-west-2.amazonaws.com descript-teams.s3-accelerate.amazonaws.com
+tls-full descript-users.s3.amazonaws.com descript-users.s3.us-west-2.amazonaws.com descript-users.s3-accelerate.amazonaws.com
+tls-full d32u7zi7n7c34o.cloudfront.net d2qfeu3f26dkj6.cloudfront.net d1d3n03t5zntha.cloudfront.net d1sdqpkoqp177u.cloudfront.net
+tls-full d3s623uews94mf.cloudfront.net d1fizpkae570p1.cloudfront.net d3grwaljw6zt7u.cloudfront.net d2ddoduugvun08.cloudfront.net
+tls-full dh9qz98jqjqdu.cloudfront.net dm0qx8t0i9gc9.cloudfront.net
+tls-full c.daily.co gs.daily.co prod-ks.pluot.blue
+
+# Reviewed public AI, learning, research, creative and accessibility sites.
+# Avoid claiming other services on these names or changing their TLS handling.
+web allenai.org arcprize.org www.swebench.com www.jair.org
+web swebench.com mini-swe-agent.com swe-agent.com programbench.com swe-rex.com swesmith.com
+web www.deeplearningbook.org distill.pub neuralnetworksanddeeplearning.com themlbook.com
+web machinelearningmastery.com www.analyticsvidhya.com www.kdnuggets.com www.datasciencecentral.com
+web www.statlearning.com www.tidytextmining.com www.appliedpredictivemodeling.com
+web www.manning.com www.packtpub.com www.raspberrypi.com docs.arduino.cc
+web www.1x.tech www.agilityrobotics.com bostondynamics.com apptronik.com pollen-robotics.com
+web www.luxonis.com www.textrazor.com www.ispeech.org www.cereproc.com
+web www.naturalreaders.com www.voicedream.com dictanote.co superwhisper.com
+web www.vsco.co www.lightricks.com www.landr.com www.soundful.com
+web www.blackmagicdesign.com www.wikiart.org artbreeder.com generated.photos
+web www.aiornot.com sightengine.com www.pangram.com glasp.co
+web www.animaker.com www.befunky.com www.wisecutvideo.com flixier.com
+web usemotion.com plusai.com

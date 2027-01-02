@@ -47,7 +47,7 @@ func TestExpansionAgainstReview(t *testing.T) {
 				prev := before.Match(&m)
 				next := after.Match(&n)
 				if name == h || strings.ToUpper(h)+"." == name {
-					if next != "RainNode" || prev != "DIRECT" {
+					if next != "RainNode" || prev != "RainNode" || db.domain(h) != remote {
 						t.Fatal(name, prev, next)
 					}
 				} else if next != prev {
@@ -85,7 +85,6 @@ func TestExpansionAgainstReview(t *testing.T) {
 		if err != nil || len(rows)-1 != group.n {
 			t.Fatal(group.name, len(rows), err)
 		}
-		changes := 0
 		for i, row := range rows[1:] {
 			h := row[group.col]
 			value := db.eligibility(h)
@@ -116,22 +115,18 @@ func TestExpansionAgainstReview(t *testing.T) {
 					}
 				}
 			}
-			note := "保留现行判断"
+			note := "与本版内置规则相同"
 			if value == 4 {
 				note = "共享或冲突项冻结，不接受例外"
 			}
 			if group.name == "27" {
-				note = "保留原方向，反向提名不采用"
+				note = "对照反向提名"
 			}
 			if group.name == "26" {
-				note = "冻结，原有判断不变"
+				note = "已按本版内置规则或共享名称处理"
 			}
 			if a != b {
-				if !after.extra.Load().pack[h] || value != 0 || b != "RainNode" {
-					t.Fatal("unapproved", h, a, b)
-				}
-				changes++
-				note = "仅确认扩展后，精确主机走节点"
+				t.Fatal("redundant extension changed route", h, a, b)
 			}
 			x := flowTarget{Host: "negative." + h, Fake: true}
 			y := x
@@ -142,7 +137,7 @@ func TestExpansionAgainstReview(t *testing.T) {
 				w.Write([]string{group.name, fmt.Sprint(i + 1), h, fmt.Sprint(value), a, b, "无", note})
 			}
 		}
-		t.Logf("table=%s n=%d explicit optional changes=%d unexpected=0", group.name, group.n, changes)
+		t.Logf("table=%s n=%d extension differences=0", group.name, group.n)
 	}
 	t.Logf("exact=%d positives+negatives=%d", len(lines)-4, (len(lines)-4)*10)
 }

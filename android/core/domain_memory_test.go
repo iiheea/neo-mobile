@@ -23,7 +23,7 @@ func legacySuffixTable() map[string]destination {
 
 func TestCompactDomainLists(t *testing.T) {
 	table := index()
-	for _, list := range []*domainList{&table.cn, &table.proxy} {
+	for _, list := range []*domainList{&table.cn, &table.proxy, &table.tls, &table.tlsExact} {
 		previous := ""
 		count := 0
 		for name := range strings.FieldsSeq(list.text) {
@@ -126,6 +126,8 @@ func BenchmarkSuffixIndex(b *testing.B) {
 		for b.Loop() {
 			sortedDomains(cnText)
 			sortedDomains(remoteText)
+			sortedDomains(tlsText)
+			sortedDomains(tlsFull)
 		}
 	})
 }

@@ -10,8 +10,15 @@ import (
 	"time"
 
 	D "github.com/miekg/dns"
+	"github.com/sagernet/sing-box/adapter"
 	M "github.com/sagernet/sing/common/metadata"
+	N "github.com/sagernet/sing/common/network"
 )
+
+// Fixtures with no TLS handshake exercise the DNS/IP-only path.
+func (s *session) selectFlow(src, dst M.Socksaddr, network string, done N.CloseHandlerFunc) (*kernel, adapter.InboundContext, N.CloseHandlerFunc) {
+	return s.routeFlow(src, dst, network, "", nil, done)
+}
 
 func TestPhysicalDNS(t *testing.T) {
 	a, b := physicalDNS([]string{"fdfe:dcba:9876::2", "172.19.0.2", "bad", "2001:db8::1", "192.168.1.1", "192.168.1.1"})

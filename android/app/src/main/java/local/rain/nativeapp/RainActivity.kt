@@ -108,7 +108,7 @@ open class RainActivity : Activity() {
             Catalog(MutableList(list.length()) { i ->
                 val s=list.getJSONArray(i)
                 Source.read(s)
-            }).also { data ->
+            },storage.getString("nodeNumbers",null)).also { data ->
                 data.stars.clear(); storage.getStringSet("stars", emptySet())?.forEach { data.stars.add(it.toInt()) }
                 val selected=Tunnel.session?.nodeId?:storage.getInt("selected",Int.MIN_VALUE)
                 data.enabledNode(selected)?.let(data::select)
@@ -164,7 +164,7 @@ open class RainActivity : Activity() {
             catalog.sources.forEach { s->
                 array.put(s.stored())
             }
-            edit.putString("sources",array.toString())
+            edit.putString("sources",array.toString()).putString("nodeNumbers",catalog.storedNumbers())
         }
         val preferred=Tunnel.session?.restoreNode?.let(catalog::enabledNode)?:catalog.current
         edit.putStringSet("stars",catalog.stars.map { it.toString() }.toSet())

@@ -46,6 +46,15 @@ class LogRecordTest {
             assertFalse(v.compact().contains("SECRET"))
         }
     }
+    @Test fun tlsNameRoutingHasAnAccurateLogReason() {
+        val row="flow 9 1 $key 2 0 0 tcp 6 443 accounts.google.com node tls received 0 500 1000 100 200 1760000000000".split(" ")
+        val record=LogRecord.parseFlow(row,9,key,500,0)!!
+        assertEquals("accounts.google.com",record.site)
+        assertEquals("TLS 域名规则",routeReason(record.reason))
+        assertEquals(6,record.family)
+        assertEquals("node",record.path)
+        assertEquals(record,LogRecord.unpack(record.compact()))
+    }
     @Test fun localTunnelControlDoesNotImplyNodeFault() {
         for((ip,family) in listOf("172.19.0.2" to 4,"fdfe:dcba:9876::2" to 6)){
             val row="flow 9 1 $key 2 1 0 tcp $family 853 $ip reject tundns blocked -13 0 0 0 1 1760000000000".split(" ")

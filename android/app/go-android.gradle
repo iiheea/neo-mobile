@@ -49,7 +49,7 @@ def buildAndroidGo = { String taskName, String dest, String tags, String flags -
         dependsOn prepareGo
         workingDir rootProject.file('core')
         inputs.files(fileTree(workingDir) {
-            include '*.go', 'go.mod', 'go.sum', 'routes/*.txt'
+            include '*.go', 'go.mod', 'go.sum', 'routes/*.txt', 'routes/*.idx'
             exclude '*_test.go'
         })
         inputs.file(compatFile)

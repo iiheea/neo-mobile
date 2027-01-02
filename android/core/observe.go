@@ -318,7 +318,7 @@ func (s *session) observeAt(epoch int64, start time.Time, meta adapter.InboundCo
 	f := &observation{owner: owner, evidence: *owner, id: o.sequence.Add(1), epoch: epoch, obs: o,
 		start: start, proto: meta.Network, host: host, family: 4, port: meta.Destination.Port, path: path, why: why}
 	ip := meta.Destination.Addr
-	if meta.FakeIP {
+	if meta.FakeIP || meta.Domain != "" && meta.OriginDestination.Addr.IsValid() {
 		ip = meta.OriginDestination.Addr
 	}
 	if ip.Is6() {

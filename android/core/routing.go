@@ -15,7 +15,7 @@ import (
 	D "github.com/miekg/dns"
 )
 
-// Built offline by build-routes.py. Sorted tables avoid a linear rule scan per
+// Built offline by tools/build-routes.py. Sorted tables avoid a linear rule scan per
 // packet and share the embedded strings with the index. Probe workers skip it.
 //
 //go:embed routes/cn.txt
@@ -32,6 +32,12 @@ var remoteText string
 
 //go:embed routes/proxy-full.txt
 var remoteFull string
+
+//go:embed routes/tls.txt
+var tlsText string
+
+//go:embed routes/tls-full.txt
+var tlsFull string
 
 //go:embed routes/cidr.txt
 var prefixText string
@@ -90,15 +96,15 @@ func (list *domainList) contains(name string) bool {
 }
 
 type routeIndex struct {
-	cn, proxy domainList
-	exact     map[string]destination
-	patterns  []*regexp.Regexp
-	prefixes  []netip.Prefix
+	cn, proxy, tls, tlsExact domainList
+	exact                    map[string]destination
+	patterns                 []*regexp.Regexp
+	prefixes                 []netip.Prefix
 }
 
 var index = sync.OnceValue(func() *routeIndex {
 	t := &routeIndex{
-		cn: sortedDomains(cnText), proxy: sortedDomains(remoteText),
+		cn: sortedDomains(cnText), proxy: sortedDomains(remoteText), tls: sortedDomains(tlsText), tlsExact: sortedDomains(tlsFull),
 		exact:    make(map[string]destination, strings.Count(cnFull, "\n")+strings.Count(remoteFull, "\n")),
 		prefixes: make([]netip.Prefix, 0, strings.Count(prefixText, "\n")),
 	}
@@ -449,9 +455,16 @@ func directDestination(m *flowTarget) string {
 }
 
 func (p *routingPolicy) Match(m *flowTarget) string {
+	name, _ := p.match(m)
+	return name
+}
+
+// Capture the reason with the actual route. Logging must not reread a
+// website block, repeat classification or use a newer set of exceptions.
+func (p *routingPolicy) match(m *flowTarget) (string, string) {
 	mode := p.mode.Load()
 	if mode == 2 {
-		return directDestination(m)
+		return directDestination(m), "mode"
 	}
 	network := p.network.Load()
 	ip := m.DstIP
@@ -463,32 +476,40 @@ func (p *routingPolicy) Match(m *flowTarget) string {
 	addr := p.table.address(ip)
 	host := p.table.domain(m.Host)
 	if addr == local || host == local {
-		return directDestination(m)
+		return directDestination(m), "lan"
 	}
-	if mode == 1 || host == remote {
-		return "RainNode"
+	if mode == 1 {
+		return "RainNode", "mode"
+	}
+	if host == remote {
+		return "RainNode", "protected"
 	}
 	custom := p.extra.Load()
 	if host == unknown && !ip.IsValid() {
-		if name, _ := custom.choose(m.Host); name != "" {
-			return name
+		if name, reason := custom.choose(m.Host); name != "" {
+			return name, reason
+		}
+		// These are exact web origins, never suffixes, direct routes or
+		// hints for IP-only traffic. Honor saved exceptions before them.
+		if listedWebsite(m.Host) {
+			return "RainNode", "protected"
 		}
 	}
 	if host == mainland || addr == mainland {
-		return directDestination(m)
+		return directDestination(m), "mainland"
 	}
 	if !m.DstIP.IsValid() && m.Host != "" && m.Fake && cache != nil {
 		ips, blocked := cache.decide(m.Host)
 		if p.mode.Load() != mode || p.network.Load() != network {
-			return p.Adapter()
+			return p.Adapter(), "mode"
 		}
 		if current := p.extra.Load(); current != custom {
-			if name, _ := current.choose(m.Host); name != "" {
-				return name
+			if name, reason := current.choose(m.Host); name != "" {
+				return name, reason
 			}
 		}
 		if blocked {
-			return "BLOCK"
+			return "BLOCK", "unmapped"
 		}
 		if len(ips) > 0 {
 			m.Host = ""
@@ -497,8 +518,8 @@ func (p *routingPolicy) Match(m *flowTarget) string {
 				slices.SortStableFunc(m.Addresses, func(a, b netip.Addr) int { return b.BitLen() - a.BitLen() })
 			}
 			m.DstIP = m.Addresses[0]
-			return "DIRECT"
+			return "DIRECT", "classified"
 		}
 	}
-	return "RainNode"
+	return "RainNode", "default"
 }

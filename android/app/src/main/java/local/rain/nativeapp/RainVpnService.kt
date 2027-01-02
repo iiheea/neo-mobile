@@ -476,7 +476,7 @@ class RainVpnService:VpnService() {
                         s.preflightDetails=describePreflight(fields.drop(2),code,s.mode==2)
                         s.latency=code
                         reason=(if(s.mode==2) "直连" else "节点")+" · "+probeError(code)
-                    } else reason=if(first=="rules-failed")"分流规则冲突，请在设置里回退" else if(first=="pool-failed") "临时地址暂不可用，请稍后重新连接" else if(first=="trust-failed") "无法加载系统信任证书" else "节点配置不可用"
+                    } else reason=if(first=="rules-failed")"分流规则加载失败" else if(first=="pool-failed") "临时地址暂不可用，请稍后重新连接" else if(first=="trust-failed") "无法加载系统信任证书" else "节点配置不可用"
                     return@run
                 }
                 val fields=first.split(' ')
@@ -531,6 +531,10 @@ class RainVpnService:VpnService() {
                 }}
                 while(running===s) {
                     val row=reader.readLine()?.split(' ')?:break
+                    if(row.firstOrNull()=="tun-read-failed"){
+                        reason="VPN 隧道读取失败"
+                        break
+                    }
                     if(row.size<3) continue
                     if(row[0]=="flow") {journal.flow(row,s.key,owners[row.getOrNull(3).orEmpty()]?:0);continue}
                     if(row[0]=="gap") {journal.gap(row[1].toLongOrNull()?:0L,row[2].toLongOrNull()?:1,s.key);continue}

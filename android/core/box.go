@@ -161,11 +161,12 @@ func buildBoxAt(node fields, server, secondary string, port uint16, inspectOnly 
 }
 
 type session struct {
-	direct   *kernel
-	proxy    *route
-	policy   *routingPolicy
-	fake     *virtualPool
-	observer *observer
+	direct     *kernel
+	proxy      *route
+	policy     *routingPolicy
+	fake       *virtualPool
+	observer   *observer
+	helloSlots chan struct{}
 }
 
 func profile(mode int, node fields, servers []string) (*session, error) {
@@ -189,7 +190,7 @@ func profile(mode int, node fields, servers []string) (*session, error) {
 	p.mode.Store(int32(mode))
 	p.classify = newAddressCache(classificationLookup(func(ctx context.Context, q *D.Msg) (*D.Msg, error) { return direct.exchange(ctx, q, "classify") }))
 	pool, _ := openPool("", time.Now)
-	s := &session{direct: direct, proxy: newRoute(active), policy: p, fake: pool}
+	s := &session{direct: direct, proxy: newRoute(active), policy: p, fake: pool, helloSlots: make(chan struct{}, 32)}
 	return s, nil
 }
 func (s *session) Close() { s.proxy.Close(); s.direct.Close() }

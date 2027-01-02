@@ -105,7 +105,7 @@ private class NodeAdapter(val a:RainActivity, var rows:List<Node>, val quick:Boo
                 current -> mint
                 else -> muted
             })
-            flag.showFlag(n.flag)
+            flag.showFlag(n.displayFlag)
             delay.text=if(testing) "…" else n.delay
             delay.setTextColor(if(testing) sky else n.delayColor)
             delay.visibility=if(!switching && !issue && (testing || n.ms in 1..65535)) View.VISIBLE else View.GONE
@@ -387,7 +387,7 @@ private class SourceRow(private val a: RainActivity,private val changed:()->Unit
         pct.setTextColor(color)
         level.background=pill(4,color,0);resize();detail.text="${nodes.size} 个节点"
         preview.contentDescription="预览${s.name}，${detail.text}"
-        flags.forEachIndexed {i,f-> f.visibility=if((wide || twoRows) && i<nodes.size) View.VISIBLE else View.GONE;nodes.getOrNull(i)?.let {f.showFlag(it.flag)}}
+        flags.forEachIndexed {i,f-> f.visibility=if((wide || twoRows) && i<nodes.size) View.VISIBLE else View.GONE;nodes.getOrNull(i)?.let {f.showFlag(it.displayFlag)}}
     }
 }
 

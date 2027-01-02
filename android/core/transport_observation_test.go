@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -29,10 +30,20 @@ func TestBusinessAndProxyEvidence(t *testing.T) {
 		{"site503", 503, 200, 0, false}, {"half", 200, 200, 0, true},
 		{"beforeTLS", 0, 200, 0, false}, {"proxy403", 0, 403, -15, false},
 		{"proxy407", 0, 407, -14, false}, {"proxy502", 0, 502, -16, false},
+		{"cachedName", 200, 200, 0, false}, {"cachedRefusal", 0, 407, -14, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var visited, forwarded atomic.Int32
+			target, serverName, mode := "site.example.invalid", "127.0.0.1", 1
+			cached := strings.HasPrefix(tc.name, "cached")
+			if cached {
+				// Go's local httptest certificate covers *.example.com.
+				target, serverName, mode = "service.example.com", "service.example.com", 0
+			}
 			origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if cached && (r.Host != target || r.TLS == nil || r.TLS.ServerName != serverName) {
+					t.Error("unexpected Host or TLS server name")
+				}
 				visited.Add(1)
 				w.Header().Set("Content-Length", "10")
 				w.Header().Set("Connection", "close")
@@ -44,7 +55,6 @@ func TestBusinessAndProxyEvidence(t *testing.T) {
 				}
 			}))
 			defer origin.Close()
-			const target = "site.example.invalid"
 			gateway := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != "CONNECT" || r.Host != target+":443" {
 					t.Error("unexpected target")
@@ -83,12 +93,19 @@ func TestBusinessAndProxyEvidence(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			s, err := profile(1, node, nil)
+			s, err := profile(mode, node, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer s.Close()
-			o := newObserver("business", 1, 1, 19)
+			if cached {
+				// Only this private fixture uses the local service name.
+				table := *s.policy.table
+				table.tls = sortedDomains(target + "\n")
+				table.proxy = table.tls
+				s.policy.table = &table
+			}
+			o := newObserver("business", mode, 1, 19)
 			s.observer = o
 			s.reportCapability()
 			if o.flags()&16 == 0 {
@@ -99,12 +116,18 @@ func TestBusinessAndProxyEvidence(t *testing.T) {
 				t.Fatal(err)
 			}
 			for i := range 10 {
+				if cached {
+					dst = netip.MustParseAddr([]string{"192.0.2.123", "2001:db8::1"}[i%2])
+				}
 				client, peer := net.Pipe()
 				client.SetDeadline(time.Now().Add(5 * time.Second))
 				finished := make(chan error, 1)
 				go s.NewConnectionEx(context.Background(), peer, M.ParseSocksaddr("172.19.0.1:31033"), M.SocksaddrFrom(dst, 443), func(e error) { finished <- e })
 				config := origin.Client().Transport.(*http.Transport).TLSClientConfig.Clone()
-				config.ServerName = "127.0.0.1"
+				config.ServerName = serverName
+				if config.InsecureSkipVerify {
+					t.Fatal("certificate validation disabled")
+				}
 				conn := tls.Client(client, config)
 				code, n, complete := 0, 0, false
 				if err = conn.Handshake(); err == nil {
@@ -136,6 +159,9 @@ func TestBusinessAndProxyEvidence(t *testing.T) {
 				}
 				if code != tc.origin || code != 0 && (complete == tc.partial || n != 10 && !tc.partial || n != 5 && tc.partial) {
 					t.Fatal("wrong client outcome", i, code, n, complete)
+				}
+				if cached && (last.event.why != "tls" || (last.event.family == 6) != dst.Is6()) {
+					t.Fatal("missing recovered service evidence", last.event)
 				}
 				if last.event.host != target || last.event.path != "node" || last.code > 0 || strings.Contains(last.state, "success") || last.state == "first" || last.state == "open" {
 					t.Fatal("reported unobserved result", last)

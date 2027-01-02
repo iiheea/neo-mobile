@@ -40,6 +40,24 @@ internal fun siteName(input:String):String?=runCatching {
     ascii
 }.getOrNull()
 
+// The core returns a preview code for a domain in rule mode. A site in
+// the exact web list (5) still accepts personal exceptions. Signed packs
+// may also repeat a built-in node (3), never a LAN or direct decision.
+internal fun customizableSite(code:Int)=code==0 || code==5
+internal fun compatibleNodePack(codes:IntArray)=codes.all{customizableSite(it) || it==3}
+
+internal fun previewRoute(code:Int,packed:Boolean,exception:String?,temporary:Boolean):String=when {
+    code==1 -> "局域网 · 直连"
+    code==2 -> "国内规则 · 直连"
+    code==3 -> "保护规则 · 节点"
+    code==4 -> "共享服务或规则冲突，保持原有判断"
+    !customizableSite(code) -> "无法设置此域名"
+    packed -> "扩展规则 · 节点"
+    exception!=null -> pathLabel(exception)+if(temporary)" · 仅本次" else " · 已记住"
+    code==5 -> "网站规则 · 节点"
+    else -> "Rain 会根据网站地址自动选择，无法判断时走节点"
+}
+
 @ConsistentCopyVisibility
 internal data class RulePack private constructor(val v:Long,val hosts:List<String>,val source:String) {
     val name get()=if(v==0L)"内置规则" else "扩展 $v · ${hosts.size} 个站点"

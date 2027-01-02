@@ -16,6 +16,10 @@ Kotlin 界面通过 Android VpnService 接入 Go 内核。发行版仅打包 arm
 go test -tags with_gvisor,with_quic,with_utls ./...
 ```
 
+## 分流规则
+
+[规则来源、匹配顺序与离线复现](docs/routing.md)适用于当前源码。构建直接使用已生成的表，手机无需另行下载。GitHub 发布包以对应构建的说明为准。
+
 ## 发行与校验
 
 设置环境变量 RAIN_UPDATE_URL 后，review 和 release 变体才包含在线安装权限。以下命令生成未签名的发行 APK。

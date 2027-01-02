@@ -7,6 +7,23 @@ import java.io.IOException
 import java.nio.file.Files
 
 class RuleStateTest {
+    @Test fun previewUsesTheEffectiveRouteAndStillAllowsPersonalRules(){
+        assertTrue(customizableSite(5))
+        assertEquals("网站规则 · 节点",previewRoute(5,false,null,false))
+        assertEquals("直连 · 已记住",previewRoute(5,false,"direct",false))
+        assertEquals("节点 · 仅本次",previewRoute(5,false,"node",true))
+        assertEquals("扩展规则 · 节点",previewRoute(5,true,null,false))
+        assertTrue(customizableSite(0))
+        assertTrue(previewRoute(0,false,null,false).contains("自动选择"))
+        assertEquals("保护规则 · 节点",previewRoute(3,false,"direct",false))
+        assertEquals("国内规则 · 直连",previewRoute(2,false,"node",true))
+        for(code in listOf(-1,1,2,3,4,6,Int.MAX_VALUE))assertFalse(customizableSite(code))
+    }
+    @Test fun olderNodePacksMayOverlapBuiltInNodesButNotLocalOrSharedRules(){
+        assertTrue(compatibleNodePack(intArrayOf(0,3,5)))
+        assertTrue(compatibleNodePack(intArrayOf(3,3)))
+        for(code in listOf(-1,1,2,4,6,Int.MAX_VALUE))assertFalse(compatibleNodePack(intArrayOf(5,code,3)))
+    }
     @Test fun addressInputRetainsOnlyAValidatedHost(){
         for(input in listOf("www.example.org"," HTTPS://WWW.Example.org:443/abc?a=123#r ",
             "www.example.org/news?x=1","http://www.example.org:80/a","www.example.org.")){

@@ -100,9 +100,11 @@ func (s *session) virtualAddress(ip netip.Addr) netip.Addr {
 	return ip
 }
 
+type routeNote struct{ host, reason string }
+
 // Pin the chosen box from the first packet until sing-box calls onClose.
 // The embedded router owns both directions of relay, including Vision and UDP NAT.
-func (s *session) selectFlow(src, dst M.Socksaddr, network string, onClose N.CloseHandlerFunc) (*kernel, adapter.InboundContext, N.CloseHandlerFunc) {
+func (s *session) routeFlow(src, dst M.Socksaddr, network, serverName string, note *routeNote, onClose N.CloseHandlerFunc) (*kernel, adapter.InboundContext, N.CloseHandlerFunc) {
 	meta := adapter.InboundContext{Inbound: "Rain", InboundType: "tun", Source: src, Destination: dst, Network: network}
 	if s.reservedDNS(dst.Addr) {
 		return nil, meta, onClose
@@ -119,8 +121,16 @@ func (s *session) selectFlow(src, dst M.Socksaddr, network string, onClose N.Clo
 		target.Prefer6 = dst.Addr.Is6()
 		meta.OriginDestination = dst
 		meta.FakeIP = true
-	} // An IP alone cannot identify a host on shared infrastructure.
-	name := s.policy.Match(&target)
+	} else if serverName != "" && network == "tcp" && s.publicTLS(dst) {
+		// Recheck the mode and address after reading the header. Preserve
+		// the app's real destination if direct mode or a LAN route wins.
+		target.Host = serverName
+	}
+	originalHost := target.Host
+	name, reason := s.policy.match(&target)
+	if note != nil && target.Fake {
+		*note = routeNote{originalHost, reason}
+	}
 	if name == "BLOCK" {
 		return nil, meta, onClose
 	}
@@ -135,6 +145,11 @@ func (s *session) selectFlow(src, dst M.Socksaddr, network string, onClose N.Clo
 	if name == "DIRECT" {
 		return s.direct, meta, onClose
 	}
+	if !target.Fake && target.Host != "" {
+		meta.OriginDestination = dst
+		meta.Domain = target.Host
+		meta.Destination = M.Socksaddr{Fqdn: target.Host, Port: dst.Port}
+	}
 	e := s.proxy.acquire()
 	k, ok := e.p.(*kernel)
 	if !ok {
@@ -148,29 +163,16 @@ func (s *session) selectFlow(src, dst M.Socksaddr, network string, onClose N.Clo
 		e.release()
 	})
 }
-func (s *session) observedRoute(epoch int64, start time.Time, k *kernel, meta adapter.InboundContext, choice *udpChoice, done N.CloseHandlerFunc) (*observation, N.CloseHandlerFunc) {
+func (s *session) observedRoute(epoch int64, start time.Time, k *kernel, meta adapter.InboundContext, note routeNote, choice *udpChoice, done N.CloseHandlerFunc) (*observation, N.CloseHandlerFunc) {
 	if s.observer == nil {
 		return nil, done
 	}
 	host := ""
 	why := "ip"
-	if meta.FakeIP {
-		host, _ = s.fake.Lookup(s.virtualAddress(meta.OriginDestination.Addr))
-		why = "default"
-		switch s.policy.table.domain(host) {
-		case remote:
-			why = "protected"
-		case mainland:
-			why = "mainland"
-		case local:
-			why = "lan"
-		default:
-			if _, source := s.policy.extra.Load().choose(host); source != "" {
-				why = source
-			} else if k == s.direct {
-				why = "classified"
-			}
-		}
+	if meta.Domain != "" {
+		host, why = meta.Domain, "tls"
+	} else if meta.FakeIP {
+		host, why = note.host, note.reason
 	}
 	path := "node"
 	if k == nil {
@@ -198,19 +200,23 @@ func (s *session) observedRoute(epoch int64, start time.Time, k *kernel, meta ad
 	return f, close
 }
 
+func (s *session) selectObserved(src, dst M.Socksaddr, proto string, done N.CloseHandlerFunc) (*kernel, adapter.InboundContext, *observation, N.CloseHandlerFunc) {
+	return s.selectObservedAt(s.capture(), time.Now(), src, dst, proto, "", done)
+}
+
 // A classification may still be waiting on DNS when the route is changed.
 // Take a reference first, then verify its owner without blocking a switch on
 // that lookup. Only one final close callback belongs to the application.
-func (s *session) selectObserved(src, dst M.Socksaddr, proto string, done N.CloseHandlerFunc) (*kernel, adapter.InboundContext, *observation, N.CloseHandlerFunc) {
-	epoch, start := s.capture(), time.Now()
+func (s *session) selectObservedAt(epoch int64, start time.Time, src, dst M.Socksaddr, proto, serverName string, done N.CloseHandlerFunc) (*kernel, adapter.InboundContext, *observation, N.CloseHandlerFunc) {
 	o := s.observer
 	if o == nil {
-		k, meta, close := s.selectFlow(src, dst, proto, done)
+		k, meta, close := s.routeFlow(src, dst, proto, serverName, nil, done)
 		return k, meta, nil, close
 	}
 	for range 3 {
 		owner := o.identity.Load()
-		k, meta, release := s.selectFlow(src, dst, proto, nil)
+		var note routeNote
+		k, meta, release := s.routeFlow(src, dst, proto, serverName, &note, nil)
 		o.guard.Lock()
 		if owner != o.identity.Load() {
 			o.guard.Unlock()
@@ -232,7 +238,7 @@ func (s *session) selectObserved(src, dst M.Socksaddr, proto string, done N.Clos
 		if proto == "udp" && k != nil && k == s.direct && owner.mode == 0 {
 			choice = o.chooseUDP(&meta, time.Now())
 		}
-		f, close := s.observedRoute(epoch, start, k, meta, choice, tail)
+		f, close := s.observedRoute(epoch, start, k, meta, note, choice, tail)
 		o.guard.Unlock()
 		return k, meta, f, close
 	}
@@ -249,7 +255,11 @@ func (s *session) NewConnectionEx(ctx context.Context, c net.Conn, src, dst M.So
 		}
 		return
 	}
-	k, meta, f, done := s.selectObserved(src, dst, "tcp", done)
+	// Pin the log epoch before reading any bytes, even if capture starts
+	// during a slow handshake. Include the look-ahead in flow timing.
+	epoch, start := s.capture(), time.Now()
+	c, serverName := s.serviceHint(ctx, c, dst)
+	k, meta, f, done := s.selectObservedAt(epoch, start, src, dst, "tcp", serverName, done)
 	if k == nil {
 		N.CloseOnHandshakeFailure(c, done, invalid)
 		return

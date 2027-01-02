@@ -134,14 +134,15 @@ class FeedTransfer(private val a:RainActivity) {
                 val status=core.inspect(configs)
                 val keep=configs.indices.filter {status[it]==0}
                 if(keep.isEmpty()) throw ImportFailure("sing-box 未找到有效节点，请检查配置")
-                val incoming=keep.map {feed.servers[it]}
+                var incoming=keep.map {feed.servers[it]}
                 val payload=JSONArray(keep.map {configs[it]}).toString()
                 if(old!=null && old.sealedNodes.isNotEmpty()) {
                     // Decryption and comparison stay off the main thread. Only
                     // the matching IDs cross to the UI, never the raw strings.
                     val prior=runCatching {old.outbounds()}.getOrNull()
-                    if(prior!=null) retained=retainedNodeIds(old.servers,incoming) {i,j->
-                        prior.getString(i)==configs[keep[j]]
+                    if(prior!=null) {
+                        incoming=matchRefresh(old.servers,incoming,prior::getString){configs[keep[it]]}
+                        retained=incoming.retainedIds()
                     }
                 }
                 feed.copy(servers=incoming,sealedNodes=LinkStore.seal(payload,"nodes-v1:${feed.fingerprint}"))

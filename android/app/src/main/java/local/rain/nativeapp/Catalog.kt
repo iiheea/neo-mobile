@@ -31,7 +31,7 @@ internal fun measurementAge(stamp:Long,now:Long=System.currentTimeMillis()):Stri
 }
 
 data class Node(val id:Int,val source:Source,val flag:String,val name:String,val protocol:String,var ms:Int=Int.MAX_VALUE,
-                internal val sourceLabel:String=name) {
+                internal val sourceLabel:String=name,internal val displayFlag:String=flag) {
     var measuredAt=0L
     var lastCode=0
     var differentNetwork=false
@@ -76,32 +76,22 @@ fun address(text:String):URI?=runCatching {
         !it.host.isNullOrBlank() && it.userInfo==null && it.port in -1..65535}
 }.getOrNull()
 
-// The region is part of the identity even when two emoji prefixes have
-// already been removed by an earlier build. Always match the same slots
-// for UI selection and for the independent comparison of outbound bytes.
 private val Server.slot get()=Triple(label,protocol,flag)
-internal fun retainedNodeIds(old:List<Server>, incoming:List<Server>, same:(Int,Int)->Boolean):Set<Int> {
-    val slots=old.indices.groupBy {old[it].slot}.mapValues {java.util.ArrayDeque(it.value)}
-    return buildSet {
-        incoming.forEachIndexed {index,server->
-            val prior=slots[server.slot]?.pollFirst()
-            if(prior!=null && same(prior,index)) add(old[prior].id)
-        }
+
+// The parser appends an occurrence number to duplicate provider labels.
+// If the provider reorders two such rows, match their exact outbound data
+// before considering label slots. The raw strings never leave the worker.
+internal fun matchRefresh(old:List<Server>, incoming:List<Server>,
+                          before:(Int)->String, after:(Int)->String):List<Server> {
+    val slots=old.indices.groupBy {i->Triple(old[i].protocol,old[i].flag,before(i))}
+        .mapValues {java.util.ArrayDeque(it.value)}
+    return incoming.mapIndexed {i,server->
+        val slot=Triple(server.protocol,server.flag,after(i))
+        slots[slot]?.pollFirst()?.let {old[it]}?:server.copy(id=0)
     }
 }
 
-private fun nodes(s:Source):List<Node> {
-    val used=HashSet<String>()
-    val sequence=HashMap<String,Int>()
-    return s.feed?.servers.orEmpty().map { server->
-        val base=Regions.displayLabel(server.label,server.flag)
-        var title=base
-        var n=sequence[base]?:1
-        while(!used.add(title.lowercase(java.util.Locale.ROOT)))title="$base · ${++n}"
-        sequence[base]=n
-        Node(server.id,s,server.flag,title,server.protocol,sourceLabel=server.label)
-    }
-}
+internal fun List<Server>.retainedIds()=mapNotNullTo(mutableSetOf()){it.id.takeIf {id->id<0}}
 
 // The visible group matters even if only one source is enabled. Reordering
 // a list as results arrive does not change the set of targets.
@@ -110,9 +100,11 @@ internal class ProbeScope(private val group:Int, rows:List<Node>) {
     fun matches(selected:Int,rows:List<Node>)=group==selected && ids.size==rows.size && rows.all {it.id in ids}
 }
 
-class Catalog(val sources:MutableList<Source> = mutableListOf()) {
+class Catalog(val sources:MutableList<Source> = mutableListOf(), savedNumbers:String?=null) {
     val stars=mutableSetOf<Int>()
-    private val bySource=sources.associate {it.id to nodes(it)}.toMutableMap()
+    private val labels=NodeLabels(sources,savedNumbers)
+    internal fun storedNumbers()=labels.pack()
+    private val bySource=sources.associate {it.id to labels.nodes(it)}.toMutableMap()
     private var nextId=(sources.maxOfOrNull {it.id}?:0)+1
     private var nextNode=(sources.minOfOrNull{s->
         (s.feed?.servers.orEmpty()+s.previous?.feed?.servers.orEmpty()).minOfOrNull{it.id}?:0
@@ -133,9 +125,10 @@ class Catalog(val sources:MutableList<Source> = mutableListOf()) {
         return sources.asSequence().filter {it.enabled && (filter==0 || filter==it.id)}
             .flatMap {items(it)}.filter {!onlyStars || it.id in stars}
             .filter {node->
-                q.isEmpty() || node.flag==code || node.name.contains(q,true) ||
+                q.isEmpty() || node.displayFlag==code || node.name.contains(q,true) ||
                     node.source.name.contains(q,true) || node.protocol.contains(q,true) ||
-                    (code==null && (node.flag.contains(q,true) || Regions.search(node.flag).contains(q,true)))
+                    if(code!=null)node.sourceLabel.startsWith(q,true)
+                    else node.sourceLabel.contains(q,true) || node.displayFlag.contains(q,true) || Regions.search(node.displayFlag).contains(q,true)
             }
             .sortedBy {it.ms}.toList()
     }
@@ -159,15 +152,19 @@ class Catalog(val sources:MutableList<Source> = mutableListOf()) {
         source.feed?.let{old->
             if(FeedDiff.check(old,feed,retained,0).newRevision(old))source.previous=snapshot(old,preferred)
         }
-        val previous=source.feed?.servers.orEmpty().groupBy {it.slot}.mapValues {java.util.ArrayDeque(it.value)}
+        val prior=source.feed?.servers.orEmpty()
+        val known=prior.associateBy {it.id}
+        val pinned=feed.servers.filter {it.id in retained && it==known[it.id]}.mapTo(HashSet()){it.id}
+        val previous=prior.filterNot{it.id in pinned}.groupBy {it.slot}.mapValues {java.util.ArrayDeque(it.value)}
         val assigned=feed.servers.map {server->
-            val old=previous[server.slot]?.pollFirst()
-            server.copy(id=old?.id?:nextNode--)
+            if(server==known[server.id] && pinned.remove(server.id))server
+            else server.copy(id=previous[server.slot]?.pollFirst()?.id?:nextNode--)
         }
         previous.values.forEach {queue->queue.forEach {stars.remove(it.id)}}
         val selected=current
         source.name=name;source.feed=feed.copy(servers=assigned)
-        val fresh=nodes(source);bySource[source.id]=fresh
+        labels.sync(sources)
+        val fresh=labels.nodes(source);bySource[source.id]=fresh
         if(selected?.source===source) current=fresh.find {it.id==selected.id}
         if(current==null) current=filtered(filter=0).firstOrNull()
         return source
@@ -188,7 +185,8 @@ class Catalog(val sources:MutableList<Source> = mutableListOf()) {
         stars+=saved.favorites+retained
         s.feed=saved.feed
         s.previous=prior
-        bySource[s.id]=nodes(s)
+        labels.sync(sources)
+        bySource[s.id]=labels.nodes(s)
         if(s.enabled && (currentBelongs || current==null))current=items(s).find{it.id==saved.selected}?:items(s).firstOrNull()
     }
     fun change(s:Source,enabled:Boolean,remove:Boolean=false):Boolean {
@@ -197,6 +195,7 @@ class Catalog(val sources:MutableList<Source> = mutableListOf()) {
         if(!s.enabled && s.id==group) group=0
         if(remove) {
             sources.remove(s);bySource.remove(s.id)?.forEach {stars.remove(it.id)}
+            labels.sync(sources)
         }
         if(current?.source?.enabled!=true) {
             phase=Phase.OFF;current=filtered(filter=0).firstOrNull()

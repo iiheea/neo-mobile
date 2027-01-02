@@ -90,7 +90,7 @@ func serveTun(name string, report string, cfg *session) {
 	opts := tun.Options{Name: "Rain", MTU: 1500, FileDescriptor: fd, Logger: logger,
 		Inet4Address: []netip.Prefix{netip.MustParsePrefix("172.19.0.1/30")},
 		Inet6Address: []netip.Prefix{netip.MustParsePrefix("fdfe:dcba:9876::1/126")}}
-	device, e := tun.New(opts)
+	device, e := newPacketTun(opts)
 	if e != nil {
 		reportTunFailure("tun-failed", e)
 		return
@@ -126,7 +126,16 @@ func serveTun(name string, report string, cfg *session) {
 	clock := time.NewTicker(500 * time.Millisecond)
 	defer clock.Stop()
 	var lastReport time.Time
-	for now := range clock.C {
+	ended := make(chan error, 1)
+	go func() { ended <- receivePackets(device, device.input) }()
+	for {
+		var now time.Time
+		select {
+		case err := <-ended:
+			reportTunFailure("tun-read-failed", err)
+			return
+		case now = <-clock.C:
+		}
 		if now.Sub(lastReport) >= time.Minute {
 			cfg.resources(os.Stdout)
 			lastReport = now

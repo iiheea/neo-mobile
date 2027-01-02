@@ -3,7 +3,7 @@
   <h1>Rain for Android</h1>
   <p>在手机上管理订阅、切换节点，按网站选择直连或代理。</p>
   <p><a href="https://github.com/iiheea/neo-mobile/releases/download/v0.1.0/Rain-0.1.0-arm64-v8a.apk"><strong>下载 Android 0.1.0</strong></a>　·　<a href="https://github.com/iiheea/neo-mobile/releases/tag/v0.1.0">发布说明</a>　·　<a href="https://rain.xiaosaik.top/?platform=android">官网</a>　·　<a href="https://github.com/iiheea/neo">Windows 版</a></p>
-  <p>Android 8.0 及以上　·　ARM64　·　10.5 MiB</p>
+  <p>Android 8.0 及以上　·　ARM64　·　构建 57　·　27.2 MiB</p>
 </div>
 
 <p align="center">
@@ -12,6 +12,11 @@
   <a href="android/docs/screens/catalog.jpg"><img src="android/docs/screens/catalog.jpg" alt="订阅管理，启用、编辑和替换" width="24%"></a>
   <a href="android/docs/screens/prefs.jpg"><img src="android/docs/screens/prefs.jpg" alt="设置，日志、本机网络状态、壁纸、连接通知和应用更新" width="24%"></a>
 </p>
+
+## 构建 57
+
+- 规则模式补充 Google、AI 对话、编程工具、模型下载，以及登录、验证、支付和回跳用到的域名。区分更多服务的国内和国际入口，网站表随安装包提供，按需读取。[查看分流规则和适用范围](android/docs/routing.md)
+- 首页、节点列表和订阅预览统一显示地区和编号，例如「日本 01」。仍可搜索订阅中的原名。
 
 ## 第一次使用
 
@@ -38,6 +43,7 @@ Rain 需要自备订阅或节点。截图使用演示配置。地区名称取自
 ## 下载与开发
 
 - [安装包校验值](https://github.com/iiheea/neo-mobile/releases/download/v0.1.0/SHA256SUMS.txt) · [应用签名证书](android/Rain.der)
+- [构建 57 源码标签](https://github.com/iiheea/neo-mobile/tree/android-build-57/android) · [更新与校验](android/docs/updates.md)
 - [Rain 安卓工程和构建步骤](android/) · [本版源码](https://github.com/iiheea/neo-mobile/releases/download/v0.1.0/Rain-0.1.0-source.zip) · [依赖源码](https://github.com/iiheea/neo-mobile/releases/download/v0.1.0/Rain-0.1.0-library-sources.zip)
 - [历史 Neo 0.0.5](https://github.com/iiheea/neo-mobile/releases/tag/v0.0.5) · [旧版开发文档](https://github.com/iiheea/neo-mobile/tree/132b4bdc9c8a85e40f65a052258586832a69f6b0)
 

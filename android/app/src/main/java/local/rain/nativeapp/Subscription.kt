@@ -17,7 +17,9 @@ const val MAX_FEED = 2 * 1024 * 1024
 private const val MAX_NODES = 3000
 class ImportFailure(val reason:String):Exception(reason)
 
-data class Server(val label:String,val protocol:String,val flag:String,val id:Int=0)
+data class Server(val label:String,val protocol:String,val flag:String,val id:Int=0) {
+    internal val displayFlag=Regions.displayFlag(label,flag)
+}
 data class Feed(val servers:List<Server>,val used:Long?,val total:Long?,val expiry:Long?,
                 val updated:Long,val sealedLink:String="",val fingerprint:String="",val sealedNodes:String="",
                 val upload:Long?=null,val download:Long?=null,val format:String="",val ignored:Int=0) {

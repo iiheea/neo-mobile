@@ -258,10 +258,10 @@ class Home(private val a:RainActivity) {
         particles.connecting(showing && (phase==Phase.WAIT || switching))
         a.catalog.current?.let {
             latency.text=it.delay;latency.setTextColor(it.delayColor)
-            nodeName.text=it.name;nodeFlag.showFlag(it.flag)
+            nodeName.text=it.name;nodeFlag.showFlag(it.displayFlag)
             nodeInfo.text=when {
                 pending?.checkingCommit==true -> "正在核实当前线路，可点上方断开"
-                newNode!=null -> "切换至 ${a.catalog.enabledNode(newNode.nodeId)?.name?:newNode.feed.servers[newNode.index].label}"
+                newNode!=null -> a.catalog.enabledNode(newNode.nodeId)?.let {next->"切换至 ${next.name}"}?:"正在切换…"
                 active && Tunnel.networkMessage!=null -> Tunnel.networkMessage
                 active && Tunnel.flags and 8!=0 -> "多个网站连接失败 · 点此检查"
                 a.connectionIssue!=null -> a.connectionIssue

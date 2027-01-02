@@ -24,6 +24,6 @@ APK 文件名
 
 [清单公钥和规则公钥](../app/src/main/java/local/rain/nativeapp/SignedData.kt)分开维护。GitHub 清单只允许跳转到本仓库的数字版本标签和相应仓库 ID 的 HTTPS 附件地址。APK 从已签名版本的固定标签下载。应用核对包名、版本、证书、架构、系统要求、大小与摘要，再交由系统确认。拒绝降级和同一构建号下内容不同的文件。安装不使用公共存储目录。
 
-是否可升级以 Android 内部构建号（versionCode）为准。同一版本号（versionName）下的修复可直接覆盖安装。构建 47、48 和 49 的版本号均为 0.1.0。旧版客户端仍使用原有的更新流程，若无法连接 GitHub，可从发布页下载安装包覆盖安装。
+是否可升级以 Android 内部构建号（versionCode）为准。构建 47、48、49 和 57 都显示 0.1.0。已安装较早公开版的用户可以直接覆盖安装，保留订阅和收藏。构建 47 和 48 使用原有的更新流程，若检查较慢，可从发布页下载安装包。
 
-同版本的正式安装包、应用清单和校验文件沿用固定下载地址。旧构建保留在发布附件中。每个构建的准确源码可通过构建标签查阅，包括 [构建 47](https://github.com/iiheea/neo-mobile/tree/v0.1.0/android)、[构建 48](https://github.com/iiheea/neo-mobile/tree/android-build-48/android) 和 [构建 49](https://github.com/iiheea/neo-mobile/tree/android-build-49/android)。发布页中手动打包的 Rain 源码 ZIP 对应下载入口的当前构建。GitHub 自动生成的 Source code 对应原始版本标签。
+同版本的正式安装包、应用清单和校验文件沿用固定下载地址。旧构建保留在发布附件中。每个构建的源码见 [构建 57](https://github.com/iiheea/neo-mobile/tree/android-build-57/android)、[构建 49](https://github.com/iiheea/neo-mobile/tree/android-build-49/android)、[构建 48](https://github.com/iiheea/neo-mobile/tree/android-build-48/android) 和 [构建 47](https://github.com/iiheea/neo-mobile/tree/v0.1.0/android)。发布页中的 Rain 源码 ZIP 对应当前下载的安装包。GitHub 自动生成的 Source code 对应原始版本标签。

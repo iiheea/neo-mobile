@@ -51,7 +51,9 @@ class DescriptorCheck:Activity() {
                         step="response ($n bytes)"
                         check(n>=bytes.size+16 && data[9]==17.toByte() && data[28]==0x12.toByte() && data[29]==0x34.toByte())
                         check((data[30].toInt() and 128)!=0 && (data[31].toInt() and 15)==0)
-                        check(data[n-4].toInt() and 255==198 && data[n-3].toInt() and 255==18)
+                        // Only the current 198.19/16 pool can be looked up. 198.18/16
+                        // is reserved for rejecting addresses cached from older versions.
+                        check(data[n-4].toInt() and 255==198 && data[n-3].toInt() and 255==19)
                     }
                     "PASS · Keystore, FD, gVisor, DNS"
                 } finally {status.removeCallbacks(timeout);process.destroyForcibly()}

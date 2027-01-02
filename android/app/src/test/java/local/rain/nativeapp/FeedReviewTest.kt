@@ -70,7 +70,7 @@ class FeedReviewTest {
                     }
                     "partial","same" -> {
                         val next=fetchSubscription(uri){reply}
-                        val retained=retainedNodeIds(feed.servers,next.servers){_,_->false}
+                        val retained=matchRefresh(feed.servers,next.servers,{"before"},{"after"}).retainedIds()
                         assertTrue(retained.isEmpty())
                         val diff=FeedDiff.check(feed,next,retained,0)
                         assertTrue(diff.confirm)
@@ -131,7 +131,7 @@ class FeedReviewTest {
         assertTrue(FeedDiff.check(original,plus,kept,0).newRevision(original))
         assertTrue(FeedDiff.check(original,original.copy(fingerprint="different"),kept,0).newRevision(original))
         val moved=original.servers.map{it.copy(flag="us")}
-        assertTrue(retainedNodeIds(original.servers,moved){_,_->true}.isEmpty())
+        assertTrue(matchRefresh(original.servers,moved,{"same"},{"same"}).retainedIds().isEmpty())
         assertFalse(FeedDiff.check(null,plus,emptySet(),0).newRevision(null))
     }
     @Test fun temporaryChoiceIsNeverSavedInRevision(){

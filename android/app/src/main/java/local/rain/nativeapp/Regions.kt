@@ -66,19 +66,30 @@ internal object Regions {
     }
     fun valid(code:String)=code in codes
     fun search(code:String)=country[code].orEmpty()
-    // A flag is a separate image. Keep its meaning in the text as well when
-    // the provider's only description of the region was that flag.
-    fun displayLabel(label:String,flag:String):String {
-        if(!valid(flag))return label
+    fun displayLabel(flag:String,number:Int):String {
         val region=when(flag) {
             "hk"->"香港"
             "mo"->"澳门"
             "tw"->"台湾"
-            else->displayNames[flag]?:flag.uppercase(Locale.ROOT)
+            "ae"->"阿联酋"
+            else->displayNames[flag]?:"节点"
         }
-        if(pairs.matches(label))return region
-        if(match(label)==flag)return label
-        return "$region · $label"
+        return "$region ${number.toString().padStart(2,'0')}"
+    }
+    // Keep the matching used by the subscription identity stable. Some older
+    // feeds interpreted transfer units or transport tags as two-letter flags.
+    private val noise=Regex("""(?i)(?<![a-z])(?:\d+(?:\.\d+)?\s*(?:[kmgt]i?b(?:ps)?|ms)|CN2|CF|WS|SS|AI|TV|IP|No\.?\s*(?=\d))(?![a-z])""")
+    private val arrows=Regex("""(?:[⇒⟶➝➞➟➠➤▶›»>]|转至|轉至|直达|直達)""")
+    private val dotted=Regex("""(?i)(?:[a-z\d-]+\.)+[a-z]{2,}(?:/[^ ]*)?""")
+    fun displayFlag(label:String,stored:String):String {
+        val original=stored.takeIf(::valid).orEmpty()
+        // A leading flag may already have been stripped by the importer.
+        val normalized=Normalizer.normalize(label,Normalizer.Form.NFKC)
+        val clean=dotted.replace(noise.replace(normalized," ")," ")
+        val text=arrows.replace(clean,"→")
+        if(text==normalized && original.isNotEmpty())return original
+        if(original.isNotEmpty() && match(label)!=original)return original
+        return match(text)
     }
     private val pairs=Regex("[\\x{1F1E6}-\\x{1F1FF}]{2}")
     private fun emojiCode(emoji:String)=listOf(0,2).map { ('a'.code+emoji.codePointAt(it)-0x1f1e6).toChar() }.joinToString("")
@@ -116,5 +127,4 @@ internal object Regions {
         }
         return ""
     }
-    private fun Char?.isDigitSafe()=this?.isDigit()==true
 }

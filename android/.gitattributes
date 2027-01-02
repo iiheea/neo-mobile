@@ -6,6 +6,9 @@
 *.rainrules -text
 *.rainapp -text
 *.der binary
+core/routes/*.idx binary
 *.jpg binary
 app/src/main/assets/*.txt -text -whitespace
 LICENSE -whitespace
+
+app/src/main/assets/*.rainweb binary

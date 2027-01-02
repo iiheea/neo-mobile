@@ -59,6 +59,10 @@ func TestAppAndCDNRoutes(t *testing.T) {
 
 func TestRouteTableCoverage(t *testing.T) {
 	table := index()
+	// Only these exact international entry points override a mainland
+	// suffix. www is itself an explicit exception for just two of them.
+	reviewedWWW := map[string]destination{"z.ai": mainland, "codebuddy.ai": remote, "modelscope.ai": remote}
+	overrides := make(map[string]bool)
 	for _, tc := range []struct {
 		raw  string
 		kind destination
@@ -67,13 +71,32 @@ func TestRouteTableCoverage(t *testing.T) {
 		count := 0
 		for name := range strings.FieldsSeq(tc.raw) {
 			count++
-			if table.domain(name) != tc.kind {
+			want := tc.kind
+			if www, ok := reviewedWWW[name]; ok && tc.raw == cnText {
+				host := "www." + name
+				if overrides[name] || table.exact[name] != remote || !table.service(name) ||
+					table.domain(host) != www || table.service(host) != (www == remote) ||
+					(www == remote && table.exact[host] != remote) {
+					t.Fatal("unexpected international entry point", name)
+				}
+				for _, sibling := range []string{"new." + name, "new." + host} {
+					if table.domain(sibling) != mainland || table.service(sibling) || listedWebsite(sibling) {
+						t.Fatal("international override escaped its exact name", sibling)
+					}
+				}
+				overrides[name] = true
+				want = remote
+			}
+			if table.domain(name) != want {
 				t.Fatalf("table conflict: %s", name)
 			}
 		}
 		if count < tc.min {
 			t.Fatal("truncated list", count)
 		}
+	}
+	if len(overrides) != len(reviewedWWW) {
+		t.Fatal("review changed apex and suffix rules", overrides)
 	}
 	v4, v6 := 0, 0
 	for i, n := range table.prefixes {

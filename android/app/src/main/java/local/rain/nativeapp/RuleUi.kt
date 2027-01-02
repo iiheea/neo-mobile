@@ -93,17 +93,9 @@ private fun RainActivity.previewHost(state:RuleState,h:String) {
         val connected=Tunnel.phase==Catalog.Phase.CONNECTED
         val active=if(connected)Tunnel.activeRules else state.current
         val exception=Tunnel.temporary[h]?:active.personal[h]
-        val fixed=code!=0 || h in active.pack.hosts || h in state.current.pack.hosts
-        val why=when {
-            code==1 -> "局域网 · 直连"
-            code==2 -> "国内规则 · 直连"
-            code==3 -> "保护规则 · 节点"
-            code==4 -> "共享服务或规则冲突，保持原有判断"
-            code!=0 -> "无法设置此域名"
-            h in active.pack.hosts -> "扩展规则 · 节点"
-            exception!=null -> pathLabel(exception)+if(h in Tunnel.temporary)" · 仅本次" else " · 已记住"
-            else -> "Rain 会根据网站地址自动选择，无法判断时走节点"
-        }
+        val packed=h in active.pack.hosts
+        val fixed=!customizableSite(code) || packed || h in state.current.pack.hosts
+        val why=previewRoute(code,packed,exception,h in Tunnel.temporary)
         box.put(note(h,sky,17))
         box.put(note("规则模式下，$why"))
         if(mode!=0)box.put(note("当前是${routes[mode]}模式，切回规则后生效。",amber))
